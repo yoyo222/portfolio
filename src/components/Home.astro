@@ -1,0 +1,197 @@
+---
+import { awards, education, experience, featured, profile, projects, skills } from '../data/profile';
+import { paths, t, ui, type Lang } from '../i18n';
+import ProjectCard from './ProjectCard.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const updated = new Intl.DateTimeFormat(lang === 'ja' ? 'ja-JP' : 'en-US', { year: 'numeric', month: 'long' }).format(
+  new Date(),
+);
+const from = (value: string) => (lang === 'ja' ? `${value} から` : `from ${value}`);
+const withPartner = lang === 'ja' ? '共同開発：' : 'with ';
+const { email } = profile;
+---
+
+<header class="top">
+  <nav class="controls" aria-label="Language">
+    <a href={paths.en} lang="en" aria-current={lang === 'en' ? 'page' : undefined}>EN</a>
+    <span aria-hidden="true">/</span>
+    <a href={paths.ja} lang="ja" aria-current={lang === 'ja' ? 'page' : undefined}>日本語</a>
+    <button class="theme-toggle" type="button" aria-label={t(ui.theme, lang)}>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+      </svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <h1>{t(profile.name, lang)}</h1>
+    <p class="tagline">{t(profile.tagline, lang)}</p>
+    <p>{t(profile.bio, lang)}</p>
+    <p class="interests"><span>{t(ui.interests, lang)}:</span> {t(profile.interests, lang)}</p>
+    <ul class="links">
+      <li>
+        <a class="email" href="#" data-user={email.user} data-domain={email.domain}>
+          {email.user} [at] {email.domain}
+        </a>
+      </li>
+      {
+        profile.links.map((link) => (
+          <li>
+            <a href={link.href}>{t(link.label, lang)}</a>
+          </li>
+        ))
+      }
+      <li class="muted">{t(profile.location, lang)}</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="featured">
+    <h2 id="featured">{t(ui.featured, lang)}</h2>
+    <article class="card featured">
+      <div class="media">
+        <picture>
+          <source srcset={featured.media.still} media="(prefers-reduced-motion: reduce)" />
+          <img
+            src={featured.media.animated}
+            width={featured.media.width}
+            height={featured.media.height}
+            alt={t(ui.demoAlt, lang)}
+            decoding="async"
+          />
+        </picture>
+      </div>
+      <div class="body">
+        <h3>{t(featured.title, lang)}</h3>
+        <p class="meta">
+          {t(featured.period, lang)} · {withPartner}<a href={featured.collaborator.href}>{featured.collaborator.name}</a>
+        </p>
+        <p>{t(featured.summary, lang)}</p>
+        <ul class="stats">
+          {
+            featured.stats.map((stat) => (
+              <li>
+                <strong>{stat.value}</strong>
+                {stat.from && <span class="from">{from(stat.from)}</span>}
+                <span class="label">{t(stat.label, lang)}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <p><strong>{t(ui.myRole, lang)}.</strong> {t(featured.role, lang)}</p>
+        <p class="award">{t(featured.award, lang)}</p>
+        <p class="now"><span class="badge">{t(ui.now, lang)}</span> {t(featured.now, lang)}</p>
+        <ul class="tags">
+          {featured.tags.map((tag) => <li>{tag}</li>)}
+        </ul>
+        <p class="actions">
+          {
+            featured.links.map((link, i) => (
+              <a class:list={['button', { primary: i === 0 }]} href={link.href}>
+                {t(link.label, lang)}
+              </a>
+            ))
+          }
+        </p>
+      </div>
+    </article>
+  </section>
+
+  <section aria-labelledby="projects">
+    <h2 id="projects">{t(ui.projects, lang)}</h2>
+    <div class="grid">
+      {projects.map((project) => <ProjectCard project={project} lang={lang} />)}
+    </div>
+  </section>
+
+  <section aria-labelledby="experience">
+    <h2 id="experience">{t(ui.experience, lang)}</h2>
+    <ol class="timeline">
+      {
+        experience.map((entry) => (
+          <li>
+            <span class="period">{t(entry.period, lang)}</span>
+            <div>
+              <h3>{t(entry.role, lang)}</h3>
+              <p class="org">{t(entry.org, lang)}</p>
+              <p>{t(entry.summary, lang)}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section aria-labelledby="education">
+    <h2 id="education">{t(ui.education, lang)}</h2>
+    <ol class="timeline">
+      <li>
+        <span class="period">{t(education.period, lang)}</span>
+        <div>
+          <h3>{t(education.org, lang)}</h3>
+          <p class="org">{t(education.role, lang)}</p>
+          <p>{t(education.summary, lang)}</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="awards">
+    <h2 id="awards">{t(ui.awards, lang)}</h2>
+    <ul class="awards">
+      {
+        awards.map((award) => (
+          <li>
+            <span class="period">{award.year}</span>
+            <span>{t(award.text, lang)}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="skills">
+    <h2 id="skills">{t(ui.skills, lang)}</h2>
+    <dl class="skills">
+      {
+        skills.map((row) => (
+          <div>
+            <dt>{t(row.label, lang)}</dt>
+            <dd>{t(row.items, lang)}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+</main>
+
+<footer>
+  <span>{t(ui.updated, lang)}: {updated}</span>
+  <a href="https://github.com/yoyo222/portfolio">{t(ui.source, lang)}</a>
+  <span>© {new Date().getFullYear()} Yota Taue</span>
+</footer>
+
+<script>
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a.email')) {
+    const address = `${link.dataset.user}@${link.dataset.domain}`;
+    link.href = `mailto:${address}`;
+    link.textContent = address;
+  }
+
+  document.querySelector('.theme-toggle')?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+  });
+</script>

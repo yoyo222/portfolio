@@ -1,0 +1,53 @@
+---
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import { profile } from '../data/profile';
+import { paths, t, ui, url as withBase, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+}
+
+const { lang, title = t(profile.name, lang) } = Astro.props;
+const site = Astro.site ?? new URL('https://yoyo222.github.io');
+const url = (path: string) => new URL(path, site).href;
+const description = t(profile.tagline, lang);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href={url(paths[lang])} />
+    <link rel="alternate" hreflang="en" href={url(paths.en)} />
+    <link rel="alternate" hreflang="ja" href={url(paths.ja)} />
+    <link rel="alternate" hreflang="x-default" href={url(paths.en)} />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url(paths[lang])} />
+    <meta property="og:image" content={url(withBase('/media/handy-demo.jpg'))} />
+    <meta property="og:locale" content={lang === 'ja' ? 'ja_JP' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      (() => {
+        let saved = null;
+        try {
+          saved = localStorage.getItem('theme');
+        } catch {}
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{t(ui.skip, lang)}</a>
+    <slot />
+  </body>
+</html>

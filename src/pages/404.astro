@@ -1,0 +1,18 @@
+---
+import { paths } from '../i18n';
+import Base from '../layouts/Base.astro';
+---
+
+<Base lang="en" title="Page not found">
+  <main id="main" class="not-found">
+    <h1>Page not found</h1>
+    <p>ページが見つかりません。</p>
+    <p><a href={paths.en}>Home</a> · <a href={paths.ja}>ホーム</a></p>
+  </main>
+</Base>
+
+<style>
+  .not-found {
+    padding-top: 20vh;
+  }
+</style>
