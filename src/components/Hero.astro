@@ -1,0 +1,37 @@
+---
+import { profile } from '../data/profile';
+import { t, ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const messages = ['start', 'stop', 'loading', 'noHand', 'denied', 'noCamera', 'failed'] as const;
+const text = Object.fromEntries(messages.map((key) => [key, ui[key][lang]]));
+---
+
+<section class="hero" data-stage data-text={JSON.stringify(text)}>
+  <h1 class="name">
+    <span lang="ja">{profile.kanji}</span><span class="visually-hidden" lang="en"> {profile.romaji}</span>
+  </h1>
+  <div class="stage">
+    <canvas role="img" aria-label={t(ui.canvasLabel, lang)}></canvas>
+  </div>
+  <div class="intro">
+    <p class="romaji" lang="en" aria-hidden="true">{profile.romaji}</p>
+    <p class="tagline">{t(profile.tagline, lang)}</p>
+  </div>
+  <div class="camera">
+    <button type="button" data-camera>{t(ui.start, lang)}</button>
+    <p class="note">{t(ui.note, lang)}</p>
+    <p class="status" data-status aria-live="polite"></p>
+  </div>
+</section>
+
+<script>
+  import { mount } from '../scripts/hand';
+
+  const stage = document.querySelector<HTMLElement>('[data-stage]');
+  if (stage) mount(stage);
+</script>

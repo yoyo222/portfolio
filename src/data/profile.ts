@@ -5,247 +5,198 @@ export interface Link {
   href: string;
 }
 
-export interface Project {
+export interface Item {
+  period: Text;
   title: Text;
-  period: string;
-  context: Text;
-  summary: Text;
-  tags: string[];
-  highlight?: Text;
+  meta?: Text;
+  body: Text[];
+  stack?: string;
   links?: Link[];
+  media?: { animated: string; still: string; width: number; height: number };
 }
 
-export interface Entry {
-  role: Text;
-  org: Text;
+export interface Line {
   period: Text;
-  summary: Text;
+  title: Text;
+  text?: Text;
 }
 
 const HANDY_REPO = 'https://github.com/yoyo222/handy-slr';
 
 export const profile = {
-  name: { en: 'Yota Taue', ja: 'Yota Taue' } as Text,
+  kanji: '田上陽太',
+  romaji: 'Yota Taue',
   tagline: {
-    en: 'CS and AI undergraduate at Keio University SFC, building real-time computer vision systems.',
-    ja: '慶應義塾大学SFCでCSとAIを学ぶ学部生。リアルタイムで動くコンピュータビジョンのシステムを作っています。',
+    ja: 'カメラの映像から人の動きを認識する技術を、研究・開発しています。',
+    en: 'I research and build systems that recognize human motion from camera video.',
   } as Text,
-  bio: {
-    en: "I study computer science and AI in Keio University's English-taught GIGA Program. Most of my work is vision on live camera input. Handy recognizes sign language from a webcam and learns a new sign from two recordings. Before that, I worked on estimating gaze on a phone screen from the front camera. I care most about the step from a model to something people can use: latency, failure cases, and evaluation I can trust.",
-    ja: '慶應義塾大学 環境情報学部のGIGAプログラム（英語学位プログラム）で、コンピュータサイエンスとAIを学んでいます。主にカメラ映像をリアルタイムで扱うビジョンに取り組んでおり、Webカメラの映像から手話を認識し、2回の録画だけで新しい単語を覚えるアプリ「Handy」や、スマートフォンの前面カメラから画面上の視線を推定するモデルを開発してきました。特に関心があるのは、モデルを実際に使えるシステムにするまでの部分、つまり遅延、失敗ケース、そして信頼できる評価です。',
-  } as Text,
-  interests: {
-    en: 'Computer vision · Human motion understanding · Few-shot learning · Accessibility',
-    ja: 'コンピュータビジョン・人の動作理解・少数例学習・アクセシビリティ',
-  } as Text,
-  location: { en: 'Tokyo, Japan', ja: '東京' } as Text,
+  bio: [
+    {
+      ja: '慶應義塾大学 環境情報学部のGIGAプログラム（英語で学ぶ学位プログラム）で、コンピュータサイエンスとAIを学んでいます。2026年4月から中澤・大越研究室に所属し、手話認識の研究をしています。',
+      en: "I study computer science and AI in the GIGA Program, an English-taught degree in Keio University's Faculty of Environment and Information Studies. Since April 2026 I've been in the Nakazawa and Okoshi Lab, working on sign language recognition.",
+    },
+    {
+      ja: '休みの日は、テニスやゲームをしたり、旅行に出かけたりしています。',
+      en: 'Outside of class I play tennis and video games, and travel when I can.',
+    },
+  ] as Text[],
+  photo: url('/media/photo-placeholder.svg'),
   email: { user: 'yota.taue', domain: 'gmail.com' },
-  links: [{ label: 'GitHub', href: 'https://github.com/yoyo222' }] as Link[],
-};
-
-export const featured = {
-  title: {
-    en: 'Handy: real-time few-shot sign language recognition',
-    ja: 'Handy：少数例から学ぶリアルタイム手話認識',
-  } as Text,
-  period: { en: '2024 – present', ja: '2024年 –' } as Text,
-  collaborator: { name: 'Allen Lee', href: 'https://github.com/P0PCAT-012345' },
-  media: { animated: url('/media/handy-demo.webp'), still: url('/media/handy-demo.jpg'), width: 560, height: 315 },
-  summary: {
-    en: 'A web app that learns a new sign from two recordings and recognizes it live from a webcam. MediaPipe hand landmarks go through a CNN + TCN encoder, and dynamic time warping matches the motion against your own examples, so adding a sign needs no retraining.',
-    ja: '2回の録画だけで新しい手話を覚え、Webカメラの映像からリアルタイムで認識するWebアプリです。MediaPipeで取得した手のランドマークをCNN + TCNエンコーダで埋め込み、動的時間伸縮法（DTW）でユーザー自身の登録例と照合するため、単語を追加しても再学習は不要です。',
-  } as Text,
-  role: {
-    en: 'Allen and I built the app together: a React client, a Python WebSocket server, and the original model, which Allen trained. In 2026 I built a class-disjoint few-shot benchmark on WLASL. It showed where the pipeline failed, and I fixed it one measured change at a time.',
-    ja: 'ReactクライアントとPythonのWebSocketサーバーはAllenと共同で開発し、元のモデルはAllenが学習しました。2026年にはWLASLを用いて、学習に使っていないクラスで測る少数例評価を構築しました。そこで見つかった問題点を、効果を一つずつ測りながら改善しました。',
-  } as Text,
-  stats: [
-    {
-      value: '52.7%',
-      from: '44.1%',
-      label: {
-        en: '5-way 1-shot accuracy after handling failed hand detections',
-        ja: '手の検出失敗への対処後の5-way 1-shot精度',
-      },
-    },
-    {
-      value: '76.1%',
-      from: '67.1%',
-      label: {
-        en: '10-way 5-shot accuracy on signs never seen in training',
-        ja: '学習に含まれない手話での10-way 5-shot精度',
-      },
-    },
-    {
-      value: '23 ms',
-      from: '108 ms',
-      label: {
-        en: 'matching time per query with 80 registered signs',
-        ja: '80語を登録した状態での1回あたりの照合時間',
-      },
-    },
-  ] as { value: string; from?: string; label: Text }[],
-  award: {
-    en: 'Runner-up (AI Development) and Monster Lab Prize, App Koshien 2024',
-    ja: 'アプリ甲子園2024 AI開発部門 準優勝・モンスターラボ賞',
-  } as Text,
-  now: {
-    en: 'Working on recognition in continuous signing, where isolated-sign accuracy stops carrying over.',
-    ja: '単語単位の精度がそのままでは通用しない、連続した手話の認識に取り組んでいます。',
-  } as Text,
-  tags: ['PyTorch', 'MediaPipe', 'DTW', 'React', 'TypeScript', 'WebSocket'],
+  // Links with an empty href are hidden until filled in.
   links: [
-    { label: { en: 'Code', ja: 'コード' }, href: HANDY_REPO },
-    { label: { en: 'Technical report', ja: '技術レポート' }, href: `${HANDY_REPO}/tree/main/research` },
+    { label: 'GitHub', href: 'https://github.com/yoyo222' },
+    { label: 'AtCoder', href: '' },
+    { label: 'LinkedIn', href: '' },
+    { label: { ja: '履歴書（PDF）', en: 'CV (PDF)' }, href: '' },
   ] as Link[],
+  updated: { ja: '2026年12月', en: 'December 2026' } as Text,
 };
 
-export const projects: Project[] = [
+export const projects: Item[] = [
   {
-    title: { en: 'GazeSwin: gaze estimation on mobile screens', ja: 'GazeSwin：スマートフォン画面上の視線推定' },
-    period: '2024 – 2025',
-    context: {
-      en: 'Cambridge Center for International Research',
-      ja: 'Cambridge Center for International Research',
-    },
-    summary: {
-      en: 'Estimates where a user is looking on a phone screen from front-camera images. A Swin Transformer backbone with CBAM channel and spatial attention, trained on GazeCapture. I built the preprocessing and training pipeline, supervised by Dr. Robail Yasrab (University of Cambridge).',
-      ja: 'スマートフォンの前面カメラ画像から、画面上のどこを見ているかを推定するモデルです。Swin TransformerにCBAM（チャネル・空間アテンション）を組み合わせ、GazeCaptureで学習しました。前処理と学習パイプラインを構築しました（指導：Dr. Robail Yasrab, University of Cambridge）。',
-    },
-    tags: ['PyTorch', 'Swin Transformer', 'CBAM', 'GazeCapture'],
+    period: { ja: '2024年〜', en: '2024 –' },
+    title: { ja: 'Handy：Webカメラで手話を認識するアプリ', en: 'Handy: sign language recognition from a webcam' },
+    meta: { ja: 'Allen Leeと共同開発', en: 'With Allen Lee' },
+    body: [
+      {
+        ja: '新しい手話を2回録画するだけで登録でき、Webカメラの映像からその場で認識するWebアプリです。MediaPipeで手の位置を取り出してエンコーダで特徴に変換し、登録した例と動的時間伸縮法（DTW）で照合するので、単語を増やしても再学習はいりません。',
+        en: 'A web app that learns a new sign from two recordings and then recognizes it live from a webcam. MediaPipe finds the hands, an encoder turns them into features, and dynamic time warping (DTW) matches them against the recordings, so adding a sign needs no retraining.',
+      },
+      {
+        ja: 'アプリはAllenと2人で作り、元のモデルはAllenが学習しました。2026年には、学習に使っていない手話で精度を測る評価を作り、手の検出に失敗したフレームの扱いなど、見つかった問題を一つずつ直しました。学習に使っていない手話を各5回登録し、10語から当てる評価では、正解率が67%から76%になりました。',
+        en: 'Allen and I built the app together, and Allen trained the original model. In 2026 I built an evaluation on signs the model never saw in training and fixed the problems it showed one at a time, such as frames where hand detection fails. With five recordings per sign and ten unseen signs to choose from, accuracy went from 67% to 76%.',
+      },
+      {
+        ja: 'アプリ甲子園2024のAI開発部門で、準優勝とモンスターラボ賞をいただきました。今は、単語ごとに区切られていない、連続した手話の認識に取り組んでいます。',
+        en: "It won second place in the AI development category and the Monster Lab Prize at App Koshien 2024. I'm now working on continuous signing, where signs aren't separated into single words.",
+      },
+    ],
+    stack: 'Python, PyTorch, MediaPipe, React, TypeScript, WebSocket',
+    links: [
+      { label: { ja: 'コード', en: 'Code' }, href: HANDY_REPO },
+      { label: { ja: '技術レポート', en: 'Technical report' }, href: `${HANDY_REPO}/tree/main/research` },
+    ],
+    media: { animated: url('/media/handy-demo.webp'), still: url('/media/handy-demo.jpg'), width: 560, height: 315 },
   },
   {
-    title: { en: 'AR Historical Viewer', ja: 'AR歴史ビューア' },
+    period: { ja: '2024〜2025年', en: '2024 – 2025' },
+    title: { ja: 'GazeSwin：スマートフォン画面上の視線推定', en: 'GazeSwin: gaze estimation on a phone screen' },
+    meta: 'Cambridge Center for International Research',
+    body: [
+      {
+        ja: 'スマートフォンの前面カメラの画像から、画面のどこを見ているかを推定するモデルです。Swin TransformerにCBAM（チャネルと空間のアテンション）を組み合わせ、GazeCaptureで学習しました。データの前処理と学習のパイプラインを作りました。',
+        en: 'A model that estimates where someone is looking on a phone screen from front-camera images. It combines a Swin Transformer with CBAM channel and spatial attention and is trained on GazeCapture. I built the preprocessing and training pipeline.',
+      },
+    ],
+    stack: 'Python, PyTorch',
+  },
+  {
     period: '2024',
-    context: { en: 'Hackathon project, technical lead', ja: 'ハッカソン作品・技術リード' },
-    summary: {
-      en: "Recognizes a place from a photo and overlays an AI-generated view of its past in AR. I led technical development and built the React frontend on Microsoft Azure services. The full photo-to-AR flow worked within four days.",
-      ja: '写真から場所を認識し、生成AIで再現したその場所の過去の姿をARで重ねて表示するアプリです。技術開発を主導し、Microsoft Azureと連携するReactフロントエンドを構築しました。写真からAR表示までの一連の流れを4日間で完成させました。',
+    title: { ja: 'AR歴史ビューア', en: 'AR Historical Viewer' },
+    meta: {
+      ja: '東京都主催ハッカソン（日本マイクロソフト共催）',
+      en: 'Tokyo Metropolitan Government hackathon, co-hosted with Microsoft Japan',
     },
-    tags: ['React', 'Azure', 'AR', 'Generative AI'],
+    body: [
+      {
+        ja: '写真から場所を認識し、生成AIで再現したその場所の昔の姿をARで重ねて表示するアプリです。4日間のハッカソンでチームの技術面をまとめ、Microsoft Azureのサービスと連携するReactのフロントエンドを作りました。審査員特別賞とMicrosoft賞をいただきました。',
+        en: "Recognizes a place from a photo and overlays an AI-generated view of its past in AR. Over the four-day hackathon I led the team's technical work and built the React frontend on Microsoft Azure services. It received the Judges' Special Award and the Microsoft Award.",
+      },
+    ],
+    stack: 'React, Microsoft Azure',
   },
   {
-    title: { en: 'FIRST Robotics Competition', ja: 'FIRST Robotics Competition' },
-    period: '2023 – 2025',
-    context: { en: 'Hibana Technology, technical lead', ja: 'Hibana Technology・テクニカルリード' },
-    summary: {
-      en: 'Programmed a swerve drive that turns driver input into wheel speed and steering angle for each module. I handled all wiring and electronics and trained new members. The team raised over $10,000 through crowdfunding and sponsors and built the robot in partnership with the University of Tokyo.',
-      ja: 'ドライバーの入力を各モジュールの車輪速度と操舵角に変換するスワーブドライブをプログラミングしました。配線と電装をすべて担当し、新メンバーの育成も行いました。チームはクラウドファンディングとスポンサーで1万ドル以上を集め、東京大学との連携のもとでロボットを製作しました。',
-    },
-    highlight: { en: '$10,000+ raised', ja: '1万ドル以上の資金を調達' },
-    tags: ['Robotics', 'Swerve drive', 'Embedded'],
+    period: { ja: '2023〜2025年', en: '2023 – 2025' },
+    title: 'FIRST Robotics Competition',
+    meta: { ja: 'Hibana Technology（技術リード）', en: 'Hibana Technology, technical lead' },
+    body: [
+      {
+        ja: '高校生のチームが1シーズンで競技用ロボットを設計・製作する国際大会です。各車輪の向きと速度を個別に制御するスワーブドライブのプログラムを書き、配線と電装を担当しました。新しく入ったメンバーへの指導もしました。',
+        en: 'An international competition where high school teams design and build a robot in one season. I programmed our swerve drive, which steers and drives each wheel independently, handled the wiring and electronics, and taught new members.',
+      },
+    ],
   },
   {
-    title: { en: 'AWS DeepRacer agent', ja: 'AWS DeepRacer 強化学習エージェント' },
     period: '2024',
-    context: { en: 'AWS DeepRacer Student League', ja: 'AWS DeepRacer Student League' },
-    summary: {
-      en: 'Trained reinforcement learning agents for a monthly global racing league under strict training-time limits. I wrote reward functions that shape speed and racing line, and built my own tools that turn each track into waypoints and geometry for reward design.',
-      ja: '毎月開催される世界規模の自動運転レースで、限られた学習時間の中で強化学習モデルを訓練しました。速度と走行ラインを調整する報酬関数を設計し、各コースをウェイポイントと形状データに変換する独自ツールを作って報酬設計に活用しました。',
-    },
-    highlight: { en: 'Global top 100 of 3,800+', ja: '3,800人以上中 世界トップ100' },
-    tags: ['Python', 'Reinforcement learning', 'AWS'],
+    title: 'AWS DeepRacer',
+    meta: 'AWS DeepRacer Student League',
+    body: [
+      {
+        ja: '強化学習で走る自動運転カーのモデルを、限られた学習時間の中で訓練する大会です。各コースをウェイポイントの座標に変換するツールを作り、それを使って速度と走行ラインの報酬関数を設計しました。参加者3,800人以上のうち世界100位以内に入り、AWS AI & ML Scholarshipを受けました。',
+        en: 'A league for training self-driving model cars with reinforcement learning under a fixed training-time budget. I wrote a tool that turns each track into waypoints and used it to design reward functions for speed and racing line. I placed in the global top 100 of more than 3,800 students and received the AWS AI & ML Scholarship.',
+      },
+    ],
+    stack: 'Python',
   },
 ];
 
-export const experience: Entry[] = [
+export const experience: Line[] = [
   {
-    role: { en: 'Undergraduate Researcher', ja: '学部生リサーチャー' },
-    org: { en: 'Nakazawa and Okoshi Lab, Keio University', ja: '慶應義塾大学 中澤・大越研究室' },
-    period: { en: 'Apr 2026 – present', ja: '2026年4月 –' },
-    summary: {
-      en: 'Few-shot sign language recognition: evaluation, matching and calibration for Handy, now extended to continuous signing.',
-      ja: '少数例による手話認識の研究。Handyの評価、照合、閾値の較正に取り組み、現在は連続手話へ発展させています。',
+    period: { ja: '2026年4月〜', en: 'Apr 2026 –' },
+    title: { ja: '慶應義塾大学 中澤・大越研究室', en: 'Nakazawa and Okoshi Lab, Keio University' },
+    text: {
+      ja: '少ない例から手話を認識する手法を研究しています。',
+      en: 'Undergraduate research on recognizing sign language from a few examples.',
     },
   },
   {
-    role: { en: 'Localization QA Analyst', ja: 'ローカライズQA' },
-    org: 'Side International',
-    period: { en: 'Jun – Sep 2025', ja: '2025年6月 – 9月' },
-    summary: {
-      en: 'Tested localized builds for translation accuracy, terminology and UI defects. Wrote 120+ bug reports in Jira and ran regression passes on new builds.',
-      ja: 'ローカライズ版ビルドの翻訳精度、用語の一貫性、UIの不具合を検証しました。Jiraで120件以上のバグを報告し、新しいビルドの回帰テストも担当しました。',
+    period: { ja: '2025年6月〜9月', en: 'Jun – Sep 2025' },
+    title: { ja: 'Side International（ローカライズQA）', en: 'Localization QA, Side International' },
+    text: {
+      ja: 'ローカライズされたソフトウェアをテストし、翻訳・用語・画面表示の不具合をJiraで120件以上報告しました。新しいビルドの回帰テストも担当しました。',
+      en: 'Tested localized software for translation, terminology and UI defects, filed over 120 bug reports in Jira, and ran regression tests on new builds.',
     },
   },
   {
-    role: { en: 'Cambridge Future Scholar', ja: 'Cambridge Future Scholar' },
-    org: 'Cambridge Center for International Research',
-    period: { en: 'Jun 2024 – Jan 2025', ja: '2024年6月 – 2025年1月' },
-    summary: {
-      en: 'Selective research program (13% acceptance). Developed GazeSwin, described above.',
-      ja: '採択率13%の研究プログラム。上記のGazeSwinを開発しました。',
+    period: { ja: '2024年6月〜2025年1月', en: 'Jun 2024 – Jan 2025' },
+    title: 'Cambridge Center for International Research',
+    text: {
+      ja: '研究プログラム（Cambridge Future Scholar）に参加し、ケンブリッジ大学のDr. Robail Yasrabの指導のもとでGazeSwinを開発しました。',
+      en: 'Research program (Cambridge Future Scholar). Built GazeSwin under the supervision of Dr. Robail Yasrab, University of Cambridge.',
     },
   },
 ];
 
-export const education: Entry = {
-  role: {
-    en: 'B.A. in Environment and Information Studies, GIGA Program (English-taught)',
-    ja: '環境情報学部 GIGAプログラム（英語学位プログラム）',
+export const education: Line = {
+  period: { ja: '在学中', en: 'Current' },
+  title: {
+    ja: '慶應義塾大学 環境情報学部 GIGAプログラム',
+    en: 'Keio University, Faculty of Environment and Information Studies, GIGA Program',
   },
-  org: { en: 'Keio University, Shonan Fujisawa Campus', ja: '慶應義塾大学 湘南藤沢キャンパス' },
-  period: { en: 'Expected Sep 2029', ja: '2029年9月 卒業予定' },
-  summary: { en: 'Computer science and AI focus. GPA 3.87 / 4.0.', ja: 'コンピュータサイエンスとAIを専攻。GPA 3.87 / 4.0' },
+  text: { ja: '2029年9月 卒業予定', en: 'Expected to graduate in September 2029' },
 };
 
-export const awards: { year: string; text: Text }[] = [
+export const awards: Line[] = [
+  { period: '2025', title: { ja: '日本情報オリンピック（JOI）本選出場', en: 'Finalist, Japanese Olympiad in Informatics (JOI)' } },
   {
-    year: '2025',
-    text: { en: 'National Finalist, Japanese Olympiad in Informatics (JOI)', ja: '日本情報オリンピック（JOI）本選出場' },
-  },
-  {
-    year: '2024',
-    text: {
-      en: 'Runner-up (AI Development) and Monster Lab Prize, App Koshien, for Handy',
-      ja: 'アプリ甲子園 AI開発部門 準優勝・モンスターラボ賞（Handy）',
+    period: '2024',
+    title: {
+      ja: 'AtCoder Junior League Summer アルゴリズム部門 高校生の部 17位',
+      en: '17th, AtCoder Junior League Summer, algorithm division (high school)',
     },
   },
   {
-    year: '2024',
-    text: {
-      en: "Judges' Special Award and Microsoft Award, Tokyo Metropolitan Hackathon, co-hosted with Microsoft Japan",
-      ja: '東京都主催ハッカソン（日本マイクロソフト共催）審査員特別賞・Microsoft賞',
-    },
-  },
-  {
-    year: '2024',
-    text: {
-      en: 'Global top 100 of 3,800+ and AWS AI & ML Scholarship, AWS DeepRacer Student League',
-      ja: 'AWS DeepRacer Student League 世界トップ100（3,800人以上中）・AWS AI & ML Scholarship',
-    },
-  },
-  {
-    year: '2024',
-    text: {
-      en: '17th nationally (high school division), AtCoder Junior League Summer, Algorithm Division',
-      ja: 'AtCoder Junior League Summer アルゴリズム部門 高校生の部 全国17位',
-    },
-  },
-  {
-    year: '2024',
-    text: { en: '1st place in semi-final, Yandex Cup Analytics, Junior Track', ja: 'Yandex Cup Analytics ジュニアトラック 準決勝1位' },
+    period: '2024',
+    title: { ja: 'Yandex Cup Analytics ジュニアトラック 準決勝1位', en: '1st in the semifinal, Yandex Cup Analytics, junior track' },
   },
 ];
 
 export const skills: { label: Text; items: Text }[] = [
-  { label: { en: 'Programming', ja: 'プログラミング' }, items: 'Python, C++, TypeScript / JavaScript, HTML / CSS' },
+  { label: { ja: 'プログラミング', en: 'Programming' }, items: 'Python, C++, TypeScript, JavaScript' },
   {
-    label: { en: 'Machine learning', ja: '機械学習' },
+    label: { ja: '機械学習', en: 'Machine learning' },
     items: {
-      en: 'PyTorch, MediaPipe, few-shot and metric learning, DTW alignment, vision transformers, reinforcement learning',
-      ja: 'PyTorch、MediaPipe、少数例学習・距離学習、DTWによる系列整列、Vision Transformer、強化学習',
+      ja: 'PyTorch、MediaPipe、少数例学習、DTW、Vision Transformer、強化学習',
+      en: 'PyTorch, MediaPipe, few-shot learning, DTW, vision transformers, reinforcement learning',
     },
   },
-  { label: { en: 'Tools', ja: 'ツール' }, items: 'React, WebSockets, Git, AWS, Microsoft Azure' },
+  { label: { ja: 'Web・クラウド', en: 'Web and cloud' }, items: 'React, WebSocket, Git, AWS, Microsoft Azure' },
+  { label: { ja: '競技プログラミング', en: 'Competitive programming' }, items: { ja: 'AtCoder 青', en: 'AtCoder Blue' } },
   {
-    label: { en: 'Competitive programming', ja: '競技プログラミング' },
-    items: { en: 'AtCoder Blue (top 5% of rated users)', ja: 'AtCoder 青（レーティング保持者の上位5%）' },
-  },
-  {
-    label: { en: 'Languages', ja: '言語' },
+    label: { ja: '語学', en: 'Languages' },
     items: {
-      en: 'Japanese (native), English (native), German (A2–B1), Thai (conversational)',
-      ja: '日本語（ネイティブ）、英語（ネイティブ）、ドイツ語（A2–B1）、タイ語（日常会話）',
+      ja: '日本語・英語（母語）、ドイツ語（A2〜B1）、タイ語（日常会話）',
+      en: 'Japanese and English (native), German (A2–B1), Thai (conversational)',
     },
   },
 ];
