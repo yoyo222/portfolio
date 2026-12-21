@@ -1,0 +1,21 @@
+---
+import { t, ui, url, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<picture class="demo">
+  <source srcset={url('/media/handy-demo.jpg')} media="(prefers-reduced-motion: reduce)" />
+  <img
+    src={url('/media/handy-demo.webp')}
+    alt={t(ui.demoAlt, lang)}
+    width="560"
+    height="315"
+    loading="lazy"
+    decoding="async"
+  />
+</picture>

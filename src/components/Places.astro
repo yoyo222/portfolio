@@ -1,0 +1,71 @@
+---
+import world from '../data/world.json';
+import { places, type Place } from '../data/profile';
+import { t, ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const CELL = 6.4;
+const at = (p: Place) => ({
+  x: ((p.lon - world.west) / world.step) * CELL,
+  y: ((world.north - p.lat) / world.step) * CELL,
+});
+
+// Crop the map to the places shown, with a margin, so labels stay readable on a phone.
+const all = [...places.lived, ...places.heritage, ...places.travelled];
+const PAD_LON = 32, PAD_LAT = 22;
+const col = (lon: number) => Math.max(0, Math.min(world.cols, Math.round((lon - world.west) / world.step)));
+const row = (lat: number) => Math.max(0, Math.min(world.rows, Math.round((world.north - lat) / world.step)));
+const c0 = col(Math.min(...all.map((p) => p.lon)) - PAD_LON);
+const c1 = col(Math.max(...all.map((p) => p.lon)) + PAD_LON);
+const r0 = row(Math.max(...all.map((p) => p.lat)) + PAD_LAT);
+const r1 = row(Math.min(...all.map((p) => p.lat)) - PAD_LAT);
+const view = { x: c0 * CELL, y: r0 * CELL, w: (c1 - c0) * CELL, h: (r1 - r0) * CELL };
+
+let land = '';
+for (let i = 0; i < world.dots.length; i += 2) {
+  const c = world.dots[i], r = world.dots[i + 1];
+  if (c >= c0 && c < c1 && r >= r0 && r < r1) land += `M${(c + 0.5) * CELL} ${(r + 0.5) * CELL}h0`;
+}
+
+const percent = (p: Place) => {
+  const { x, y } = at(p);
+  return `left:${(((x - view.x) / view.w) * 100).toFixed(2)}%;top:${(((y - view.y) / view.h) * 100).toFixed(2)}%`;
+};
+const named = [
+  ...places.lived.map((p) => ({ p, kind: 'lived' })),
+  ...places.heritage.map((p) => ({ p, kind: 'heritage' })),
+];
+---
+
+<figure class="places">
+  <div class="map">
+    <svg viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} role="img" aria-label={t(ui.mapLabel, lang)}>
+      <path class="land" d={land}></path>
+      {
+        places.travelled.map((p) => (
+          <circle class="travelled" cx={at(p).x} cy={at(p).y} r="5">
+            <title>{t(p.name, lang)}</title>
+          </circle>
+        ))
+      }
+      {named.map(({ p, kind }) => <circle class={kind} cx={at(p).x} cy={at(p).y} r={kind === 'lived' ? 7 : 8}></circle>)}
+    </svg>
+    {
+      named.map(({ p }) => (
+        <span class="place-label" data-side={p.side ?? 'right'} style={percent(p)} aria-hidden="true">
+          {t(p.name, lang)}
+          {p.years && <span class="years">{p.years}</span>}
+        </span>
+      ))
+    }
+  </div>
+  <figcaption class="key">
+    <span><i class="lived"></i>{t(ui.lived, lang)}</span>
+    <span><i class="heritage"></i>{t(ui.heritage, lang)}</span>
+    {places.travelled.length > 0 && <span><i class="travelled"></i>{t(ui.travelled, lang)}</span>}
+  </figcaption>
+</figure>

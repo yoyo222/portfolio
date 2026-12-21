@@ -1,0 +1,27 @@
+---
+import type { Media } from '../data/profile';
+import { t, ui, type Lang, type Text } from '../i18n';
+
+interface Props {
+  media: Media[];
+  label?: Text;
+  lang: Lang;
+}
+
+/** A button that opens the card's photos, videos or figures in the lightbox. */
+const { media, label, lang } = Astro.props;
+const items = media.map((item) => ({
+  src: t(item.src, lang),
+  poster: item.video && item.thumb ? t(item.thumb, lang) : undefined,
+  video: Boolean(item.video),
+  alt: t(item.alt, lang),
+  caption: t(item.caption, lang),
+}));
+const text = t(label ?? ui.album, lang);
+const count = lang === 'ja' ? `（${items.length}）` : ` (${items.length})`;
+---
+
+<button type="button" class="album-link" aria-haspopup="dialog" data-album={JSON.stringify(items)}>
+  <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.5"></rect><path d="m2.5 11 3.5-3.5 3 3 2-2 2.5 2.5"></path></svg>
+  {text}{count}
+</button>

@@ -1,4 +1,5 @@
 ---
+import sign from '../data/sign.json';
 import { profile } from '../data/profile';
 import { t, ui, type Lang } from '../i18n';
 
@@ -7,31 +8,69 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const messages = ['start', 'stop', 'loading', 'noHand', 'denied', 'noCamera', 'failed'] as const;
+const messages = ['start', 'stop', 'loading', 'tracking', 'noHand', 'denied', 'noCamera', 'failed', 'pause', 'play'] as const;
 const text = Object.fromEntries(messages.map((key) => [key, ui[key][lang]]));
+const links = profile.links.filter((link) => link.href);
+const { user, domain } = profile.email;
 ---
 
-<section class="hero" data-stage data-text={JSON.stringify(text)}>
-  <h1 class="name">
-    <span lang="ja">{profile.kanji}</span><span class="visually-hidden" lang="en"> {profile.romaji}</span>
-  </h1>
-  <div class="stage">
-    <canvas role="img" aria-label={t(ui.canvasLabel, lang)}></canvas>
-  </div>
-  <div class="intro">
-    <p class="romaji" lang="en" aria-hidden="true">{profile.romaji}</p>
+<section class="hero">
+  <div class="hero-text">
+    <img class="avatar" src={profile.photo} alt={t(ui.photoAlt, lang)} width="88" height="88" />
+    <h1 class="name">{t(profile.greeting, lang)}</h1>
+    {lang === 'ja' && <p class="romaji" lang="en">{profile.romaji}</p>}
     <p class="tagline">{t(profile.tagline, lang)}</p>
+    <dl class="summary">
+      {
+        profile.summary.map((fact) => (
+          <div>
+            <dt>{t(fact.label, lang)}</dt>
+            <dd>{t(fact.text, lang)}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <ul class="links">
+      <li><a class="email" data-user={user} data-domain={domain}>{t(ui.email, lang)}</a></li>
+      {links.map((link) => <li><a href={link.href}>{t(link.label, lang)}</a></li>)}
+    </ul>
   </div>
-  <div class="camera">
-    <button type="button" data-camera>{t(ui.start, lang)}</button>
-    <p class="note">{t(ui.note, lang)}</p>
-    <p class="status" data-status aria-live="polite"></p>
-  </div>
+
+  <figure class="signer" data-signer data-text={JSON.stringify(text)}>
+    <div class="stage">
+      <canvas role="img" aria-label={t(ui.canvasLabel, lang)}></canvas>
+      <button type="button" class="icon-button pause" data-pause aria-pressed="false" aria-label={t(ui.pause, lang)}>
+        <svg class="icon-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9M11 3.5v9"></path></svg>
+        <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5 12.5 8 5 12.5Z"></path></svg>
+      </button>
+      <p class="status" data-status aria-live="polite"></p>
+    </div>
+    <figcaption class="track">
+      <span class="tag">{t(ui.asl, lang)}</span>
+      <ol class="glosses">
+        {
+          sign.glosses.map(({ gloss }) => (
+            <li>
+              <button type="button" data-gloss>
+                {gloss}
+                <span class="visually-hidden">: {t(ui.replaySign, lang)}</span>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+      <span class="translation">{t(ui.translation, lang)}</span>
+    </figcaption>
+    <div class="camera">
+      <button type="button" class="button" data-camera>{t(ui.start, lang)}</button>
+      <p class="note">{t(ui.note, lang)}</p>
+    </div>
+  </figure>
 </section>
 
 <script>
-  import { mount } from '../scripts/hand';
+  import { mount } from '../scripts/signer';
 
-  const stage = document.querySelector<HTMLElement>('[data-stage]');
-  if (stage) mount(stage);
+  const root = document.querySelector<HTMLElement>('[data-signer]');
+  if (root) mount(root);
 </script>

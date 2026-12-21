@@ -1,0 +1,111 @@
+---
+import { t, type Lang, type Text } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+/**
+ * The kind of system the continuous-signing project studies, as a block diagram. It shows the
+ * problem's inputs and outputs, not the method.
+ */
+const { lang } = Astro.props;
+const L = {
+  registered: { en: 'Registered signs', ja: '登録した単語' },
+  registeredSub: { en: '1–2 clips each', ja: '各1〜2本の録画' },
+  encoder: { en: 'Encoder', ja: 'エンコーダ' },
+  encoderSub: { en: 'once per sign', ja: '登録時に1回' },
+  memory: { en: 'Sign memory', ja: '単語のメモリ' },
+  memorySub: { en: 'no retraining', ja: '再学習なし' },
+  stream: { en: 'Live pose stream', ja: '骨格特徴点の列' },
+  streamSub: { en: 'every frame', ja: 'リアルタイム' },
+  causal: { en: 'Causal encoder', ja: '因果的エンコーダ' },
+  causalSub: { en: 'past frames only', ja: '過去のフレームのみ' },
+  compare: { en: 'Compare', ja: '照合' },
+  compareSub: { en: 'which sign, and when', ja: 'どの単語が、いつ' },
+  output: { en: 'Output', ja: '出力' },
+  ignored: { en: 'not registered', ja: '未登録' },
+  time: { en: 'time', ja: '時間' },
+  label: {
+    en: 'Block diagram. Registered signs, one or two clips each, go through an encoder once into a sign memory. A live pose stream goes through a causal encoder and is compared with the memory, giving which sign was made and when. A timeline below shows two registered signs found and an unregistered one ignored.',
+    ja: 'ブロック図。1語につき1〜2本の録画で登録した単語は、登録時に1回エンコーダを通って単語のメモリに入る。リアルタイムの骨格特徴点の列は因果的エンコーダを通ってメモリと照合され、どの単語がいつ表されたかが出力される。下の時間軸では、登録した2語が検出され、未登録の手話は無視されている。',
+  },
+} satisfies Record<string, Text>;
+
+const W = 480;
+const H = 292;
+const ROW1 = 30;
+const ROW2 = 122;
+const BOX_H = 50;
+const cols = [
+  { x: 14, w: 120 },
+  { x: 166, w: 124 },
+  { x: 316, w: 150 },
+];
+const mid = (c: { x: number; w: number }) => c.x + c.w / 2;
+const boxes = [
+  { col: cols[0], y: ROW1, title: L.registered, sub: L.registeredSub },
+  { col: cols[1], y: ROW1, title: L.encoder, sub: L.encoderSub },
+  { col: cols[2], y: ROW1, title: L.memory, sub: L.memorySub, stack: true },
+  { col: cols[0], y: ROW2, title: L.stream, sub: L.streamSub },
+  { col: cols[1], y: ROW2, title: L.causal, sub: L.causalSub },
+  { col: cols[2], y: ROW2, title: L.compare, sub: L.compareSub, strong: true },
+];
+const arrows = [
+  [cols[0].x + cols[0].w, ROW1 + BOX_H / 2, cols[1].x, ROW1 + BOX_H / 2],
+  [cols[1].x + cols[1].w, ROW1 + BOX_H / 2, cols[2].x, ROW1 + BOX_H / 2],
+  [cols[0].x + cols[0].w, ROW2 + BOX_H / 2, cols[1].x, ROW2 + BOX_H / 2],
+  [cols[1].x + cols[1].w, ROW2 + BOX_H / 2, cols[2].x, ROW2 + BOX_H / 2],
+  [mid(cols[2]), ROW1 + BOX_H, mid(cols[2]), ROW2],
+  [mid(cols[2]), ROW2 + BOX_H, mid(cols[2]), 206],
+];
+const LINE_Y = 214;
+const TRACK = { x0: 14, x1: 466, y: 222, h: 22 };
+const found = [
+  { x0: 66, x1: 150, label: 'HELLO' },
+  { x0: 330, x1: 430, label: 'THANK-YOU' },
+];
+const other = { x0: 186, x1: 290 };
+---
+
+<div class="plate chart pipeline">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t(L.label, lang)}>
+    <defs>
+      <marker id="pipeline-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 8 4 0 8Z" class="arrow-head"></path>
+      </marker>
+    </defs>
+    {
+      arrows.map(([x1, y1, x2, y2]) => (
+        <line class="flow" x1={x1 + (y1 === y2 ? 2 : 0)} y1={y1 + (y1 === y2 ? 0 : 2)} x2={x2 - (y1 === y2 ? 4 : 0)} y2={y2 - (y1 === y2 ? 0 : 4)} marker-end="url(#pipeline-arrow)"></line>
+      ))
+    }
+    {
+      boxes.map(({ col, y, title, sub, stack, strong }) => (
+        <g class:list={['block', { strong }]}>
+          {stack && <rect class="box ghost" x={col.x + 8} y={y - 8} width={col.w} height={BOX_H} rx="7"></rect>}
+          {stack && <rect class="box ghost" x={col.x + 4} y={y - 4} width={col.w} height={BOX_H} rx="7"></rect>}
+          <rect class="box" x={col.x} y={y} width={col.w} height={BOX_H} rx="7"></rect>
+          <text class="title" x={col.x + 12} y={y + 21}>{t(title, lang)}</text>
+          <text class="sub" x={col.x + 12} y={y + 38}>{t(sub, lang)}</text>
+        </g>
+      ))
+    }
+    <g class="timeline">
+      <text class="sub" x={TRACK.x0} y={LINE_Y - 4}>{t(L.output, lang)}</text>
+      <rect class="stream" x={TRACK.x0} y={TRACK.y} width={TRACK.x1 - TRACK.x0} height={TRACK.h} rx="4"></rect>
+      <rect class="ignored" x={other.x0} y={TRACK.y + 2} width={other.x1 - other.x0} height={TRACK.h - 4} rx="3"></rect>
+      <text class="ignored-label" x={(other.x0 + other.x1) / 2} y={TRACK.y + 15}>{t(L.ignored, lang)}</text>
+      {
+        found.map(({ x0, x1, label }) => (
+          <g>
+            <rect class="found" x={x0} y={TRACK.y} width={x1 - x0} height={TRACK.h} rx="4"></rect>
+            <text class="found-label" x={(x0 + x1) / 2} y={TRACK.y + 15}>{label}</text>
+          </g>
+        ))
+      }
+      <line class="axis" x1={TRACK.x0} x2={TRACK.x1} y1={TRACK.y + TRACK.h + 12} y2={TRACK.y + TRACK.h + 12} marker-end="url(#pipeline-arrow)"></line>
+      <text class="sub" x={TRACK.x1} y={TRACK.y + TRACK.h + 30} text-anchor="end">{t(L.time, lang)}</text>
+    </g>
+  </svg>
+</div>

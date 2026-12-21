@@ -1,6 +1,12 @@
 ---
+import Entries from './Entries.astro';
 import Hero from './Hero.astro';
-import { awards, education, experience, profile, projects, skills } from '../data/profile';
+import More from './More.astro';
+import Places from './Places.astro';
+import Demo from './figures/Demo.astro';
+import Pipeline from './figures/Pipeline.astro';
+import Results from './figures/Results.astro';
+import { awards, earlier, education, experience, made, profile, projects, skills } from '../data/profile';
 import { paths, t, ui, type Lang } from '../i18n';
 
 interface Props {
@@ -8,84 +14,111 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const other: Lang = lang === 'ja' ? 'en' : 'ja';
+const langs: Lang[] = ['en', 'ja'];
 const links = profile.links.filter((link) => link.href);
 const { user, domain } = profile.email;
-const emailLabel = lang === 'ja' ? 'メール' : 'Email';
+const figures = { results: Results, handy: Demo, pipeline: Pipeline };
+const nav = [
+  { href: '#projects', label: ui.projects },
+  { href: '#experience', label: ui.experience },
+  { href: '#about', label: ui.about },
+];
 ---
 
 <header class="bar">
-  <a href={paths[other]} hreflang={other} lang={other}>{ui.otherLang[lang]}</a>
+  <a class="wordmark" href={paths[lang]}>{t(profile.name, lang)}</a>
+  <nav class="sections" aria-label={lang === 'ja' ? 'ページ内' : 'On this page'}>
+    {nav.map(({ href, label }) => <a href={href}>{t(label, lang)}</a>)}
+  </nav>
+  <div class="controls">
+    <nav class="lang" aria-label={t(ui.language, lang)}>
+      {
+        langs.map((code) =>
+          code === lang ? (
+            <span aria-current="page" title={t(ui.langName, code)}>
+              {t(ui.langShort, code)}
+            </span>
+          ) : (
+            <a href={paths[code]} hreflang={code} lang={code} title={t(ui.langName, code)}>
+              {t(ui.langShort, code)}
+            </a>
+          ),
+        )
+      }
+    </nav>
+    <button type="button" class="icon-button theme" data-theme-toggle aria-pressed="false" aria-label={t(ui.darkTheme, lang)}>
+      <svg class="icon-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.6A5.5 5.5 0 1 1 6.4 3a4.5 4.5 0 0 0 6.6 6.6Z"></path></svg>
+      <svg class="icon-sun" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="3"></circle>
+        <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"></path>
+      </svg>
+    </button>
+  </div>
 </header>
 
 <main id="main">
   <Hero lang={lang} />
 
-  <section class="about">
-    <img class="photo" src={profile.photo} alt={t(ui.photoAlt, lang)} width="240" height="240" />
-    <div>
-      {profile.bio.map((paragraph) => <p>{t(paragraph, lang)}</p>)}
-      <ul class="links">
-        <li><a class="email" data-user={user} data-domain={domain}>{emailLabel}</a></li>
-        {links.map((link) => <li><a href={link.href}>{t(link.label, lang)}</a></li>)}
-      </ul>
+  <section class="section" id="projects" aria-labelledby="projects-title">
+    <h2 id="projects-title">{t(ui.projects, lang)}</h2>
+    <div class="projects">
+      {
+        projects.map((project) => {
+          const Figure = project.figure && figures[project.figure];
+          return (
+            <article class:list={['project', { current: project.status }]} id={project.id}>
+              <div class="project-text">
+                <p class="period">
+                  {t(project.period, lang)}
+                  {project.status && <span class="progress-tag">{t(project.status, lang)}</span>}
+                </p>
+                <h3>{t(project.title, lang)}</h3>
+                <p class="role">{t(project.role, lang)}</p>
+                <p class="lead">{t(project.lead, lang)}</p>
+                {project.body?.map((paragraph) => <p>{t(paragraph, lang)}</p>)}
+                {project.award && <p class="award">{t(project.award, lang)}</p>}
+                {project.stack && (
+                  <p class="stack">
+                    <span>{t(ui.stack, lang)}</span> {project.stack}
+                  </p>
+                )}
+                {project.links && (
+                  <ul class="links">
+                    {project.links.map((link) => (
+                      <li>
+                        <a href={link.href}>{t(link.label, lang)}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              {Figure && (
+                <figure class="project-figure">
+                  <Figure lang={lang} />
+                  {project.caption && <figcaption>{t(project.caption, lang)}</figcaption>}
+                </figure>
+              )}
+              {project.more && <More details={project.more} lang={lang} wide />}
+            </article>
+          );
+        })
+      }
     </div>
   </section>
 
-  <section aria-labelledby="projects">
-    <h2 id="projects">{t(ui.projects, lang)}</h2>
-    <ol class="rows">
-      {
-        projects.map((item) => (
-          <li class="row">
-            <p class="period">{t(item.period, lang)}</p>
-            <div class="item">
-              <h3>{t(item.title, lang)}</h3>
-              {item.meta && <p class="meta">{t(item.meta, lang)}</p>}
-              {item.media && (
-                <picture>
-                  <source srcset={item.media.still} media="(prefers-reduced-motion: reduce)" />
-                  <img
-                    src={item.media.animated}
-                    alt={t(ui.demoAlt, lang)}
-                    width={item.media.width}
-                    height={item.media.height}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </picture>
-              )}
-              {item.body.map((paragraph) => <p>{t(paragraph, lang)}</p>)}
-              {item.stack && (
-                <p class="meta">
-                  {t(ui.stack, lang)}
-                  {item.stack}
-                </p>
-              )}
-              {item.links && (
-                <ul class="links">
-                  {item.links.map((link) => (
-                    <li>
-                      <a href={link.href}>{t(link.label, lang)}</a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </li>
-        ))
-      }
-    </ol>
+  <section class="section" id="earlier" aria-labelledby="earlier-title">
+    <h2 id="earlier-title">{t(ui.earlier, lang)}</h2>
+    <Entries entries={earlier} lang={lang} />
   </section>
 
-  <section aria-labelledby="experience">
-    <h2 id="experience">{t(ui.experience, lang)}</h2>
+  <section class="section" id="experience" aria-labelledby="experience-title">
+    <h2 id="experience-title">{t(ui.experience, lang)}</h2>
     <ol class="rows">
       {
         experience.map((line) => (
           <li class="row">
-            <p class="period">{t(line.period, lang)}</p>
-            <div class="item">
+            <p class="when">{t(line.period, lang)}</p>
+            <div>
               <h3>{t(line.title, lang)}</h3>
               {line.text && <p>{t(line.text, lang)}</p>}
             </div>
@@ -95,39 +128,44 @@ const emailLabel = lang === 'ja' ? 'メール' : 'Email';
     </ol>
   </section>
 
-  <section aria-labelledby="education">
-    <h2 id="education">{t(ui.education, lang)}</h2>
-    <div class="row">
-      <p class="period">{t(education.period, lang)}</p>
-      <div class="item">
-        <h3>{t(education.title, lang)}</h3>
-        {education.text && <p class="meta">{t(education.text, lang)}</p>}
+  <section class="section" aria-labelledby="education-title">
+    <h2 id="education-title">{t(ui.education, lang)}</h2>
+    <div class="rows">
+      <div class="row">
+        <p class="when">{t(education.period, lang)}</p>
+        <div>
+          <h3>{t(education.title, lang)}</h3>
+          {education.sub && <p class="row-role">{t(education.sub, lang)}</p>}
+          {education.text && <p>{t(education.text, lang)}</p>}
+        </div>
       </div>
     </div>
   </section>
 
-  <section aria-labelledby="awards">
-    <h2 id="awards">{t(ui.awards, lang)}</h2>
-    <ol class="rows compact">
-      {
-        awards.map((line) => (
-          <li class="row">
-            <p class="period">{t(line.period, lang)}</p>
-            <p>{t(line.title, lang)}</p>
-          </li>
-        ))
-      }
-    </ol>
-    <p class="meta">{t(ui.awardsNote, lang)}</p>
+  <section class="section" aria-labelledby="awards-title">
+    <h2 id="awards-title">{t(ui.awards, lang)}</h2>
+    <div>
+      <ol class="rows compact">
+        {
+          awards.map((line) => (
+            <li class="row">
+              <p class="when">{t(line.period, lang)}</p>
+              <p>{t(line.title, lang)}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="aside">{t(ui.awardsNote, lang)}</p>
+    </div>
   </section>
 
-  <section aria-labelledby="skills">
-    <h2 id="skills">{t(ui.skills, lang)}</h2>
+  <section class="section" aria-labelledby="skills-title">
+    <h2 id="skills-title">{t(ui.skills, lang)}</h2>
     <dl class="rows compact skills">
       {
         skills.map((skill) => (
           <div class="row">
-            <dt class="period">{t(skill.label, lang)}</dt>
+            <dt class="when">{t(skill.label, lang)}</dt>
             <dd>{t(skill.items, lang)}</dd>
           </div>
         ))
@@ -135,12 +173,61 @@ const emailLabel = lang === 'ja' ? 'メール' : 'Email';
     </dl>
   </section>
 
-  <section aria-labelledby="contact">
-    <h2 id="contact">{t(ui.contact, lang)}</h2>
-    <p>{t(ui.contactText, lang)}</p>
-    <p><a class="email" data-user={user} data-domain={domain} data-show>{emailLabel}</a></p>
+  <section class="section" id="about" aria-labelledby="about-title">
+    <h2 id="about-title">{t(ui.about, lang)}</h2>
+    <div class="about">
+      <div class="about-text">
+        {profile.bio.map((paragraph) => <p>{t(paragraph, lang)}</p>)}
+        <dl class="facts">
+          {
+            profile.facts.map((fact) => (
+              <div>
+                <dt>{t(fact.label, lang)}</dt>
+                <dd>{t(fact.text, lang)}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <Places lang={lang} />
+    </div>
+  </section>
+
+  <section class="section" id="made" aria-labelledby="made-title">
+    <h2 id="made-title">{t(ui.made, lang)}</h2>
+    <Entries entries={made} lang={lang} />
+  </section>
+
+  <section class="section" id="contact" aria-labelledby="contact-title">
+    <h2 id="contact-title">{t(ui.contact, lang)}</h2>
+    <div>
+      <p>{t(ui.contactText, lang)}</p>
+      <p class="contact-email"><a class="email" data-user={user} data-domain={domain} data-show>{t(ui.email, lang)}</a></p>
+      <ul class="links">
+        {links.map((link) => <li><a href={link.href}>{t(link.label, lang)}</a></li>)}
+      </ul>
+    </div>
   </section>
 </main>
+
+<dialog class="lightbox" data-lightbox aria-label={t(ui.album, lang)}>
+  <div class="lightbox-frame" data-backdrop>
+    <div class="lightbox-media" data-media></div>
+    <div class="lightbox-info" data-backdrop>
+      <p class="lightbox-caption" data-caption aria-live="polite"></p>
+      <p class="lightbox-count" data-count></p>
+    </div>
+    <button type="button" class="lightbox-button lightbox-prev" data-prev aria-label={t(ui.previous, lang)}>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"></path></svg>
+    </button>
+    <button type="button" class="lightbox-button lightbox-next" data-next aria-label={t(ui.next, lang)}>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"></path></svg>
+    </button>
+    <button type="button" class="lightbox-button lightbox-close" data-close aria-label={t(ui.close, lang)} autofocus>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"></path></svg>
+    </button>
+  </div>
+</dialog>
 
 <footer class="foot">
   <p>{t(ui.updated, lang)}{t(profile.updated, lang)}</p>
@@ -148,9 +235,32 @@ const emailLabel = lang === 'ja' ? 'メール' : 'Email';
 </footer>
 
 <script>
+  import '../scripts/album';
+
   for (const link of document.querySelectorAll<HTMLAnchorElement>('a.email')) {
     const address = `${link.dataset.user}@${link.dataset.domain}`;
     link.href = `mailto:${address}`;
     if (link.hasAttribute('data-show')) link.textContent = address;
   }
+
+  const root = document.documentElement;
+  const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+  const apply = (theme: string, store: boolean) => {
+    root.dataset.theme = theme;
+    toggle.setAttribute('aria-pressed', String(theme === 'dark'));
+    if (store)
+      try {
+        localStorage.setItem('theme', theme);
+      } catch {}
+    document.dispatchEvent(new Event('themechange'));
+  };
+  toggle.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+  toggle.addEventListener('click', () => apply(root.dataset.theme === 'dark' ? 'light' : 'dark', true));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem('theme');
+    } catch {}
+    if (!stored) apply(event.matches ? 'dark' : 'light', false);
+  });
 </script>

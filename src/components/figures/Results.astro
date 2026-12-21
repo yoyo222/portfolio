@@ -1,0 +1,60 @@
+---
+import { t, ui, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+// clean11 split, 1,000 episodes each: handy-slr research/results/results_ft_transfer.json.
+const rows = [
+  { setting: '5-way 1-shot', before: 65.1, after: 69.3 },
+  { setting: '10-way 1-shot', before: 52.9, after: 58.1 },
+  { setting: '10-way 5-shot', before: 67.1, after: 76.1 },
+];
+
+const W = 480, LEFT = 124, RIGHT = 448, TOP = 64, GAP = 46;
+const MIN = 45, MAX = 80;
+const x = (v: number) => LEFT + ((v - MIN) / (MAX - MIN)) * (RIGHT - LEFT);
+const ticks = [50, 60, 70, 80];
+const H = TOP + GAP * (rows.length - 1) + 50;
+---
+
+<div class="plate chart">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t(ui.resultsLabel, lang)}>
+    <g class="legend" transform="translate(24 26)">
+      <circle class="before" cx="5" cy="0" r="5"></circle>
+      <text x="16" y="4">{t(ui.original, lang)}</text>
+      <circle class="after" cx={lang === 'ja' ? 132 : 140} cy="0" r="5"></circle>
+      <text x={lang === 'ja' ? 143 : 151} y="4">{t(ui.finetuned, lang)}</text>
+    </g>
+    {
+      ticks.map((v) => (
+        <g class="tick">
+          <line x1={x(v)} x2={x(v)} y1={TOP - 20} y2={H - 30}></line>
+          <text x={x(v)} y={H - 12}>{v}%</text>
+        </g>
+      ))
+    }
+    {
+      rows.map((row, i) => {
+        const y = TOP + i * GAP;
+        return (
+          <g class="row-mark">
+            <text class="setting" x="24" y={y + 4}>{row.setting}</text>
+            <line class="span" x1={x(row.before)} x2={x(row.after)} y1={y} y2={y}></line>
+            <circle class="before" cx={x(row.before)} cy={y} r="5">
+              <title>{`${t(ui.original, lang)}: ${row.before}%`}</title>
+            </circle>
+            <circle class="after" cx={x(row.after)} cy={y} r="5">
+              <title>{`${t(ui.finetuned, lang)}: ${row.after}%`}</title>
+            </circle>
+            <text class="value" x={x(row.before) - 10} y={y + 4} text-anchor="end">{row.before}</text>
+            <text class="value strong" x={x(row.after) + 10} y={y + 4}>{row.after}</text>
+          </g>
+        );
+      })
+    }
+  </svg>
+</div>

@@ -8,3 +8,12 @@ dist/
 # local tooling
 .claude/
 .impeccable/
+
+# Source material for the site; never published
+my stuff/
+
+# LaTeX build files
+papers/**/*.aux
+papers/**/*.log
+papers/**/*.out
+papers/**/*.pdf

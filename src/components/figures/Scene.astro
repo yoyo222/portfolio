@@ -1,0 +1,26 @@
+---
+import type { EntryFigure } from '../../data/profile';
+import { t, ui, type Lang } from '../../i18n';
+
+interface Props {
+  figure: Extract<EntryFigure, { scene: unknown }>;
+  lang: Lang;
+}
+
+const { figure, lang } = Astro.props;
+const tag = t(figure.data ? ui.fromData : ui.illustration, lang);
+---
+
+<figure class="entry-figure">
+  <div class="scene" data-scene={figure.scene}>
+    <canvas role="img" aria-label={t(figure.alt, lang)} title={t(ui.dragToTurn, lang)}></canvas>
+    <span class="scene-tag" aria-hidden="true">{tag}</span>
+  </div>
+  <figcaption>{t(figure.caption, lang)}</figcaption>
+</figure>
+
+<script>
+  import { mountAll } from '../../scripts/scenes/index';
+
+  mountAll();
+</script>

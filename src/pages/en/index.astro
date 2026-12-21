@@ -1,8 +1,19 @@
 ---
-import Home from '../../components/Home.astro';
-import Base from '../../layouts/Base.astro';
+import { paths } from '../../i18n';
+
+// The English page moved to the site root; this keeps old links working.
 ---
 
-<Base lang="en">
-  <Home lang="en" />
-</Base>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Yota Taue</title>
+    <meta http-equiv="refresh" content={`0; url=${paths.en}`} />
+    <link rel="canonical" href={new URL(paths.en, Astro.site).href} />
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <p><a href={paths.en}>Yota Taue</a></p>
+  </body>
+</html>

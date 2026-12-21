@@ -1,0 +1,167 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[a4paper,margin=18mm,columnsep=7mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{balance}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{1.1ex}{0.6ex}
+\titlespacing*{\subsection}{0pt}{0.9ex}{0.4ex}
+\setlength{\parskip}{0.25ex}
+
+\title{\vspace{-6mm}\Large\bfseries GazeSwin: Swin Transformers with CBAM for\\gaze estimation from a phone's front camera}
+\author{Yota Taue\\[0.5ex]
+\small Revised short version (December 2026) of a paper written in the\\
+\small CCIR Cambridge Future Scholar program, 2024--2025.}
+\date{\vspace{-5mm}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+iTracker estimates where a person is looking on a phone or tablet screen from crops of the eyes and face taken by the front camera, using convolutional feature extractors.
+This note replaces those extractors with Swin Transformers, each followed by a Convolutional Block Attention Module (CBAM), and keeps iTracker's inputs and fusion design.
+Trained on a subject-independent split of about 16\% of GazeCapture, the model reaches a mean Euclidean error of 2.33\,cm (median 1.91\,cm) on 48,348 held-out test samples.
+The original version of this work also compared against baselines, but how those baselines were trained can no longer be verified, so this version reports the model's own results only.
+\end{abstract}
+
+\section{Introduction}
+Gaze estimation from an ordinary front camera makes eye tracking possible without dedicated hardware.
+Krafka et al.\ collected GazeCapture, a large dataset of phone and tablet users looking at known points on their screens, and trained iTracker on it~\cite{krafka2016}.
+iTracker takes four inputs (the left eye, the right eye, the face, and a binary grid that marks where the face is in the camera frame) and processes the image inputs with convolutional networks.
+
+Convolutional features are local by construction, while gaze depends on the relation between the eyes, the face and head pose.
+Swin Transformers~\cite{liu2021swin} compute self-attention within shifted windows and build a feature hierarchy at moderate cost, and CBAM~\cite{woo2018cbam} reweights a feature map by channel and by location.
+The question here is whether those two components help in iTracker's setting.
+
+\section{Model}
+Figure~\ref{fig:model} shows the model.
+Each eye crop and the face crop ($224\times224$ RGB) pass through a Swin Transformer backbone followed by CBAM and global average pooling.
+A fully connected (FC) layer reduces each eye's features to 128 dimensions; the two eye vectors are concatenated and reduced to 128 by another FC layer.
+The face pathway produces a 64-dimensional vector, and the $25\times25$ face grid is flattened and encoded by FC layers.
+The eye, face and grid vectors are concatenated and two FC layers predict the gaze point $\hat{y}\in\mathbb{R}^2$ on the screen.
+
+CBAM first computes a channel weight from average- and max-pooled descriptors passed through a shared two-layer MLP, then a spatial weight from a $K\times K$ convolution over the channel-pooled map:
+\begin{align}
+M_c &= \sigma\big(\mathrm{MLP}(F^{c}_{\mathrm{avg}}) + \mathrm{MLP}(F^{c}_{\mathrm{max}})\big),\\
+M_s &= \sigma\big(f^{K\times K}([F^{s}_{\mathrm{avg}};\,F^{s}_{\mathrm{max}}])\big),
+\end{align}
+where $F^{c}$ are pooled over space from $F$, $F^{s}$ are pooled over channels from $F_c = M_c\odot F$, and the output is $M_s\odot F_c$.
+
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw, rounded corners=2pt, minimum height=5mm, minimum width=13mm, align=center, inner sep=2pt},
+  swin/.style={box, fill=blue!7, minimum width=17mm},
+  fc/.style={box, fill=gray!8},
+  ->/.style={-{Stealth[length=1.6mm]}},
+  node distance=2.2mm and 3mm]
+  \node[box] (le) {left eye};
+  \node[box, below=of le] (re) {right eye};
+  \node[box, below=of re] (fa) {face};
+  \node[box, below=of fa] (gr) {face grid};
+  \node[swin, right=of le] (s1) {Swin + CBAM};
+  \node[swin, right=of re] (s2) {Swin + CBAM};
+  \node[swin, right=of fa] (s3) {Swin + CBAM};
+  \node[fc, right=of s1] (f1) {FC 128};
+  \node[fc, right=of s2] (f2) {FC 128};
+  \node[fc, right=of s3] (f3) {FC 64};
+  \node[fc, right=of gr, minimum width=17mm] (g1) {FC};
+  \node[fc, right=6mm of $(f1)!0.5!(f2)$] (e) {FC 128};
+  \node[fc, right=24mm of $(f2)!0.5!(f3)$, minimum height=14mm] (c) {concat\\FC\\FC};
+  \node[box, right=of c, minimum width=9mm] (y) {$(x, y)$};
+  \foreach \a/\b in {le/s1, re/s2, fa/s3, gr/g1, s1/f1, s2/f2, s3/f3, c/y} \draw[->] (\a) -- (\b);
+  \draw[->] (f1.east) -- (e); \draw[->] (f2.east) -- (e);
+  \draw[->] (e.east) -- (c); \draw[->] (f3.east) -- (c); \draw[->] (g1.east) -| (c.south);
+\end{tikzpicture}}
+\caption{The model. Inputs follow iTracker~\cite{krafka2016}; the convolutional feature extractors are replaced by Swin Transformers with CBAM. The output is a point on the screen.}
+\label{fig:model}
+\end{figure}
+
+\section{Setup}
+\paragraph{Data.}
+Only part of GazeCapture could be downloaded: 392,033 samples, about 16\% of the dataset.
+They were split by subject into 332,749 training, 11,936 validation and 48,348 test samples, so no test subject appears in training.
+Images were resized to $224\times224$ with bilinear interpolation and normalized with ImageNet statistics.
+Training used random horizontal flips ($p=0.5$), rotations within $\pm15^\circ$, color jitter (brightness, contrast and saturation $\pm0.2$, hue $\pm0.1$) and random resized crops.
+
+\paragraph{Training.}
+The loss is the mean squared error between predicted and true gaze points.
+The model was trained with AdamW~\cite{loshchilov2019adamw} (learning rate $10^{-4}$, weight decay 0.01), cosine annealing with warm restarts~\cite{loshchilov2017sgdr}, batch size 16, dropout 0.5 in the FC layers, gradient clipping at norm 1.0, and early stopping with a patience of 5 epochs, for up to 25 epochs.
+It was implemented in PyTorch~\cite{paszke2019pytorch} with backbones from timm and trained on one NVIDIA GeForce RTX 3060 (12\,GB).
+The validation Euclidean error fell from 2.78\,cm after the first epoch to 2.35\,cm at the end of training, with little change after epoch 16.
+
+\section{Results}
+Table~\ref{tab:overall} gives the errors on the test set.
+The median is well below the mean for both measures, so a minority of samples with large errors pulls the mean up.
+Table~\ref{tab:device} breaks the angular error down by device.
+It ranges from $5.27^\circ$ on the iPad~4 to $14.62^\circ$ on the iPhone~6s~Plus. The number of test samples per device was not recorded, so some of this spread may come from small groups.
+
+\begin{table}[t]
+\centering\small
+\caption{Errors on the 48,348 test samples.}
+\label{tab:overall}
+\begin{tabular}{lccc}
+\toprule
+ & Mean & SD & Median\\
+\midrule
+Euclidean error (cm) & 2.33 & 1.79 & 1.91\\
+Angular error ($^\circ$) & 12.49 & 15.54 & 7.54\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Mean angular error ($^\circ$) by device. ``Unknown'' are samples without device information.}
+\label{tab:device}
+\begin{tabular}{lr@{\hspace{6mm}}lr}
+\toprule
+Device & Error & Device & Error\\
+\midrule
+iPad 4 & 5.27 & iPad Air 2 & 11.34\\
+iPhone 6s & 6.21 & iPhone 5C & 11.86\\
+iPhone 4S & 8.04 & Unknown & 12.51\\
+iPhone 5 & 8.75 & iPad 2 & 12.23\\
+iPhone 5S & 9.12 & iPad 3 & 13.71\\
+iPhone 6 & 9.17 & iPhone 6s Plus & 14.62\\
+iPad Mini & 9.25 & & \\
+iPad Air & 9.41 & & \\
+iPhone 6 Plus & 10.31 & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\balance
+\section{Limitations}
+\begin{itemize}\itemsep0pt
+\item \textbf{Partial data.} The model saw about 16\% of GazeCapture, so its errors are not comparable with results reported on the full dataset, including iTracker's~\cite{krafka2016}.
+\item \textbf{No verified baseline.} The original version compared this model with iTracker and two transformer variants. How those baselines were trained (data, epochs, settings) can no longer be confirmed, so the comparison is left out rather than reported without it.
+\item \textbf{One run.} Each number comes from a single training run, with no repeated seeds or confidence intervals.
+\item \textbf{No ablation.} The contributions of the Swin backbone and of CBAM were not separated.
+\end{itemize}
+
+\section{Conclusion}
+Swin Transformers followed by CBAM can replace iTracker's convolutional extractors and train stably on part of GazeCapture, reaching a median error of 1.91\,cm on unseen subjects.
+Whether this is better than a convolutional model would need a baseline trained on the same data, an ablation of each component, and several seeds.
+
+\paragraph{Acknowledgments.} Thanks to Dr.\ Robail Yasrab for supporting the original work, and to the authors of GazeCapture for the dataset.
+
+{\small
+\begin{thebibliography}{9}\itemsep0pt
+\bibitem{krafka2016} K.~Krafka, A.~Khosla, P.~Kellnhofer, H.~Kannan, S.~Bhandarkar, W.~Matusik, and A.~Torralba. Eye tracking for everyone. In \emph{CVPR}, 2016.
+\bibitem{liu2021swin} Z.~Liu, Y.~Lin, Y.~Cao, H.~Hu, Y.~Wei, Z.~Zhang, S.~Lin, and B.~Guo. Swin Transformer: Hierarchical vision transformer using shifted windows. In \emph{ICCV}, 2021.
+\bibitem{woo2018cbam} S.~Woo, J.~Park, J.-Y.~Lee, and I.~S.~Kweon. CBAM: Convolutional block attention module. In \emph{ECCV}, 2018.
+\bibitem{loshchilov2019adamw} I.~Loshchilov and F.~Hutter. Decoupled weight decay regularization. In \emph{ICLR}, 2019.
+\bibitem{loshchilov2017sgdr} I.~Loshchilov and F.~Hutter. SGDR: Stochastic gradient descent with warm restarts. In \emph{ICLR}, 2017.
+\bibitem{paszke2019pytorch} A.~Paszke et al. PyTorch: An imperative style, high-performance deep learning library. In \emph{NeurIPS}, 2019.
+\end{thebibliography}
+}
+\end{document}

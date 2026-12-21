@@ -1,0 +1,31 @@
+---
+import type { Detail } from '../data/profile';
+import { t, ui, type Lang } from '../i18n';
+
+interface Props {
+  details: Detail[];
+  lang: Lang;
+  /** Lay the parts out in two columns when there is room. */
+  wide?: boolean;
+}
+
+const { details, lang, wide = false } = Astro.props;
+---
+
+<details class:list={['more', { wide }]}>
+  <summary>
+    <span class="more-open">{t(ui.readMore, lang)}</span>
+    <span class="more-close">{t(ui.showLess, lang)}</span>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg>
+  </summary>
+  <div class="more-body">
+    {
+      details.map((part) => (
+        <div class="more-part">
+          {part.heading && <h4>{t(part.heading, lang)}</h4>}
+          <p>{t(part.text, lang)}</p>
+        </div>
+      ))
+    }
+  </div>
+</details>

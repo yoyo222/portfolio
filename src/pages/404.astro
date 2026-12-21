@@ -3,13 +3,13 @@ import { paths } from '../i18n';
 import Base from '../layouts/Base.astro';
 ---
 
-<Base lang="ja" title="ページが見つかりません / Page not found">
+<Base lang="en" title="Page not found / ページが見つかりません">
   <main id="main" class="not-found">
-    <h1>ページが見つかりません</h1>
-    <p lang="en">Page not found.</p>
+    <h1>Page not found</h1>
+    <p lang="ja">ページが見つかりません。</p>
     <ul class="links">
-      <li><a href={paths.ja}>トップへ戻る</a></li>
-      <li><a href={paths.en} lang="en">Go to the home page</a></li>
+      <li><a href={paths.en}>Go to the home page</a></li>
+      <li><a href={paths.ja} lang="ja">トップへ戻る</a></li>
     </ul>
   </main>
 </Base>

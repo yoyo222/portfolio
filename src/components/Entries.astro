@@ -1,0 +1,47 @@
+---
+import Album from './Album.astro';
+import More from './More.astro';
+import Scene from './figures/Scene.astro';
+import Shots from './figures/Shots.astro';
+import type { Entry } from '../data/profile';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  entries: Entry[];
+  lang: Lang;
+}
+
+const { entries, lang } = Astro.props;
+---
+
+<ol class="entries">
+  {
+    entries.map((item) => (
+      <li class="entry" id={item.id}>
+        {'scene' in item.figure ? <Scene figure={item.figure} lang={lang} /> : <Shots figure={item.figure} media={item.media ?? []} lang={lang} />}
+        <div class="entry-body">
+          {item.period && <p class="period">{t(item.period, lang)}</p>}
+          <h3>{t(item.title, lang)}</h3>
+          {item.role && <p class="role">{t(item.role, lang)}</p>}
+          <p class="entry-text">{t(item.text, lang)}</p>
+          {item.award && <p class="award">{t(item.award, lang)}</p>}
+          {item.more && <More details={item.more} lang={lang} />}
+          {(item.links || (item.media && item.media.length > 0)) && (
+            <ul class="links">
+              {item.media && item.media.length > 0 && (
+                <li>
+                  <Album media={item.media} label={item.mediaLabel} lang={lang} />
+                </li>
+              )}
+              {item.links?.map((link) => (
+                <li>
+                  <a href={link.href}>{t(link.label, lang)}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ol>

@@ -1,0 +1,38 @@
+---
+import type { EntryFigure, Media } from '../../data/profile';
+import { t, ui, type Lang } from '../../i18n';
+
+interface Props {
+  figure: Extract<EntryFigure, { shots: unknown }>;
+  media: Media[];
+  lang: Lang;
+}
+
+/**
+ * Some of a card's own media in the same frame as the drawings: photos side by side, or paper
+ * pages laid on the plate. Each opens the card's album at that item.
+ */
+const { figure, media, lang } = Astro.props;
+const shots = figure.shots.map((at) => ({ at, item: media[at] }));
+---
+
+<figure class="entry-figure">
+  <div class:list={['scene', 'shots', `shots-${figure.kind}`]}>
+    {
+      shots.map(({ at, item }) => (
+        <button type="button" class="shot" data-shot={at} aria-haspopup="dialog">
+          <img src={t(item.thumb ?? item.src, lang)} alt={t(item.alt, lang) + (item.video ? t(ui.video, lang) : '')} loading="lazy" decoding="async" />
+          {item.video && (
+            <span class="shot-play" aria-hidden="true">
+              <svg viewBox="0 0 16 16">
+                <path d="M5.5 3.8v8.4L12.3 8z"></path>
+              </svg>
+            </span>
+          )}
+        </button>
+      ))
+    }
+    <span class="scene-tag" aria-hidden="true">{t(figure.kind === 'paper' ? ui.paper : ui.photos, lang)}</span>
+  </div>
+  <figcaption>{t(figure.caption, lang)}</figcaption>
+</figure>

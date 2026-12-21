@@ -2,6 +2,8 @@
 import '@fontsource/ibm-plex-sans-jp/400.css';
 import '@fontsource/ibm-plex-sans-jp/500.css';
 import '@fontsource/ibm-plex-sans-jp/600.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
 import '../styles/global.css';
 import { profile } from '../data/profile';
 import { paths, t, ui, url as withBase, type Lang } from '../i18n';
@@ -11,7 +13,7 @@ interface Props {
   title?: string;
 }
 
-const names = { ja: `${profile.kanji}（${profile.romaji}）`, en: `${profile.romaji} (${profile.kanji})` };
+const names = { ja: `${profile.kanji}（${profile.romaji}）`, en: profile.romaji };
 const { lang, title = names[lang] } = Astro.props;
 const site = Astro.site ?? new URL('https://yoyo222.github.io');
 const url = (path: string) => new URL(path, site).href;
@@ -26,9 +28,20 @@ const description = t(profile.tagline, lang);
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      (() => {
+        let theme = null;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch {}
+        if (theme !== 'light' && theme !== 'dark')
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
     <link rel="canonical" href={url(paths[lang])} />
-    <link rel="alternate" hreflang="ja" href={url(paths.ja)} />
     <link rel="alternate" hreflang="en" href={url(paths.en)} />
+    <link rel="alternate" hreflang="ja" href={url(paths.ja)} />
     <link rel="alternate" hreflang="x-default" href={url(paths.en)} />
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
     <meta property="og:type" content="website" />
