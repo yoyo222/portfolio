@@ -165,9 +165,9 @@ export const profile = {
   // Links with an empty href are hidden until filled in.
   links: [
     { label: 'GitHub', href: 'https://github.com/yoyo222' },
-    { label: 'AtCoder', href: '' },
+    { label: 'AtCoder', href: 'https://atcoder.jp/users/Cuyos1902' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/yota-taue-5928232a5/' },
-    { label: { ja: '履歴書（PDF）', en: 'CV (PDF)' }, href: '' },
+    { label: { ja: 'CV（PDF・英語）', en: 'CV (PDF)' }, href: url('/papers/yota-taue-cv.pdf') },
   ] as Link[],
   updated: { ja: '2026年12月', en: 'December 2026' } as Text,
 };
@@ -273,10 +273,10 @@ export const projects: Project[] = [
         },
       },
       {
-        heading: { ja: '担当', en: 'My part' },
+        heading: { ja: 'モデル', en: 'The model' },
         text: {
-          ja: 'エンコーダの学習はAllen、ブラウザとサーバーの通信と照合の部分は私が担当しました。その後、研究で見つけた改善もアプリに取り入れています。たとえば、判定のしきい値はユーザー自身の録画から決めています。',
-          en: "Allen trained the original encoder. I built the streaming between the browser and server, and the matching. Since then I've brought some fixes from my research back into the app, like setting the match threshold from each user's own recordings.",
+          ja: 'メタ学習の考え方を使い、単語そのものではなく、手話どうしの比べ方を学習しています。CNNとTCNのエンコーダが手の動きを埋め込みに変換するので、録画が2本あれば新しい単語を認識できます。判定のしきい値は、ユーザー自身の録画から自動で決まります。',
+          en: "It uses meta-learning: instead of memorizing a fixed set of words, the model learns how to compare signs. A CNN + TCN encoder turns hand motion into embeddings, so two recordings are enough for a new sign. The match threshold is set automatically from each user's own recordings.",
         },
       },
     ],
@@ -594,6 +594,7 @@ export const made: Entry[] = [
         en: 'Patch: the title screen, and running over the spikes after changing “spike is deadly” to “spike is walkable”.',
       },
     },
+    links: [{ label: { ja: 'Patchをブラウザで遊ぶ', en: 'Play Patch in the browser' }, href: url('/play/patch/') }],
     mediaLabel: { ja: 'Patchの画面', en: 'Patch screenshots' },
     media: [
       {
@@ -696,10 +697,10 @@ export const skills: { label: Text; items: Text }[] = [
   {
     label: { ja: '機械学習', en: 'Machine learning' },
     items: {
-      ja: 'PyTorch、MediaPipe、Few-shot学習、DTW、Vision Transformer、強化学習',
-      en: 'PyTorch, MediaPipe, few-shot learning, DTW, vision transformers, reinforcement learning',
+      ja: 'PyTorch、MediaPipe、Few-shot学習、メタ学習、DTW、Vision Transformer、強化学習',
+      en: 'PyTorch, MediaPipe, few-shot and meta-learning, DTW, vision transformers, reinforcement learning',
     },
   },
   { label: { ja: 'Web・クラウド', en: 'Web and cloud' }, items: 'React, WebSocket, Git, AWS, Microsoft Azure' },
-  { label: { ja: '競技プログラミング', en: 'Competitive programming' }, items: { ja: 'AtCoder 青', en: 'AtCoder Blue' } },
+  { label: { ja: '競技プログラミング', en: 'Competitive programming' }, items: { ja: 'AtCoder 青（最高1920、主に2024年に参加）', en: 'AtCoder Blue (highest rating 1920, mostly active in 2024)' } },
 ];
