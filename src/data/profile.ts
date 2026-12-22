@@ -100,6 +100,8 @@ export interface Line {
 }
 
 const HANDY_REPO = 'https://github.com/yoyo222/handy-slr';
+/** The last commit that contains research/; it is no longer on main. */
+const HANDY_RESEARCH = `${HANDY_REPO}/tree/b4af88d58157c7c200d63eac7d985379563e69a6/research`;
 const SITE_REPO = 'https://github.com/yoyo222/portfolio';
 
 export const profile = {
@@ -246,8 +248,8 @@ export const projects: Project[] = [
     ],
     stack: 'Python, PyTorch, MediaPipe, NumPy',
     links: [
-      { label: { ja: '技術レポート', en: 'Technical report' }, href: `${HANDY_REPO}/tree/main/research` },
-      { label: { ja: 'コード', en: 'Code' }, href: `${HANDY_REPO}/tree/main/research/experiments` },
+      { label: { ja: '技術レポート', en: 'Technical report' }, href: HANDY_RESEARCH },
+      { label: { ja: 'コード', en: 'Code' }, href: `${HANDY_RESEARCH}/experiments` },
     ],
     figure: 'results',
     caption: {
