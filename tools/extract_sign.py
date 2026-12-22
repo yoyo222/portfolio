@@ -3,7 +3,7 @@
     python tools/extract_sign.py \
         --clip HELLO:hello.mp4:8:37 --clip ME:me.mp4:714:722 --pause 12 \
         --spell Y-O-T-A:a.mp4:0:22 --letter y.mp4:46:62 --letter o.mp4:2:20 --letter t.mp4:2:20 --letter a.mp4:2:20 \
-        --clip NICE:nice.mp4:28:64 --clip MEET:meet.mp4:16:45 --clip YOU:you.mp4:28:66
+        --clip NICE:nice.mp4:28:64 --clip MEET:meet.mp4:21:45 --clip YOU:you.mp4:33:66
 
 Each clip is GLOSS:VIDEO:FIRST_FRAME:LAST_FRAME, and the clips play in the order given.
 MediaPipe Holistic tracks the body, both hands and the face. Every clip is scaled to the same
@@ -11,7 +11,8 @@ shoulder width, so clips of different signers line up, and the clips are joined 
 transitions into one loop. A transition takes longer when the hands have further to travel
 (elbows, wrists and fingertips, so a change of handshape counts too), keeping every move between signs at
 about the same speed. --pause N holds the last frame of the clip
-before it for N more frames. Start the first clip and end the last one with the hands at rest.
+before it for N more frames. Start the first clip and end the last one with the hands
+at rest; start the others once the hands are up, or they dip between signs.
 
 A fingerspelled word (--spell) takes the body and face from a clip of someone holding a letter,
 and the dominant hand from one --letter clip per letter. Each handshape is turned and scaled to

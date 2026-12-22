@@ -2,7 +2,6 @@
 const scenes = {
   city: () => import('./city'),
   track: () => import('./track'),
-  macropad: () => import('./macropad'),
 };
 
 export function mountAll() {

@@ -44,7 +44,7 @@ export interface Media {
 }
 
 /** The 3D drawings on the cards, one per scene in src/scripts/scenes/. */
-export type Scene = 'city' | 'track' | 'macropad';
+export type Scene = 'city' | 'track';
 
 /** A card's picture: a 3D drawing, or some of its own media laid out in the frame. */
 export type EntryFigure =
@@ -105,29 +105,27 @@ const HANDY_RESEARCH = `${HANDY_REPO}/tree/b4af88d58157c7c200d63eac7d985379563e6
 const SITE_REPO = 'https://github.com/yoyo222/portfolio';
 
 export const profile = {
-  name: { ja: '田上 陽太', en: 'Yota Taue' } as Text,
-  romaji: 'Yota Taue',
-  kanji: '田上陽太',
-  greeting: { ja: 'はじめまして、陽太です。', en: "Hi, I'm Yota." } as Text,
+  name: 'Yota Taue',
+  greeting: { ja: 'はじめまして、Yotaです。', en: "Hi, I'm Yota." } as Text,
   tagline: {
-    ja: '慶應義塾大学環境情報学部で、コンピュータサイエンスとAIを中心に学んでいます。中澤・大越研究室に所属し、手話認識の研究をしています。一般的なカメラの映像から人の動きを理解する、コンピュータビジョンの技術に興味があります。',
-    en: "I study computer science and AI at Keio University, and research sign language recognition in the Nakazawa and Okoshi Lab. I'm interested in computer vision that understands people from an ordinary camera.",
+    ja: '慶應義塾大学でコンピュータサイエンスとAIを学びながら、中澤・大越研究室で手話認識を研究しています。カメラの映像から人の動きを読み取る技術に興味があります。',
+    en: "I'm a student at Keio University studying computer science and AI, and I research sign language recognition in the Nakazawa and Okoshi Lab. I'm most interested in computer vision that works with people: hands, faces and movement.",
   } as Text,
   /** The short profile in the hero. */
   summary: [
     {
       label: { ja: '大学', en: 'Degree' },
       text: {
-        ja: '慶應義塾大学 環境情報学部（コンピュータサイエンス・AI中心、2029年9月卒業予定）',
-        en: 'B.A. in Environment and Information Studies, Keio University (computer science and AI; expected 2029)',
+        ja: '慶應義塾大学 環境情報学部（2029年9月卒業予定）',
+        en: 'B.A. in Environment and Information Studies, Keio University (graduating 2029)',
       },
     },
     {
       label: { ja: '研究', en: 'Research' },
-      text: { ja: '手話認識（少数ショット学習、連続手話認識）', en: 'Sign language recognition: few-shot learning, continuous signing' },
+      text: { ja: '手話認識（Few-shot学習、連続手話）', en: 'Sign language recognition from few examples' },
     },
     {
-      label: { ja: '居住歴', en: 'Lived in' },
+      label: { ja: '住んだ国', en: 'Lived in' },
       text: { ja: '日本、シンガポール、インド、ドイツ', en: 'Japan, Singapore, India, Germany' },
     },
     {
@@ -137,12 +135,12 @@ export const profile = {
   ] as { label: Text; text: Text }[],
   bio: [
     {
-      ja: '日本のほか、シンガポール、インド、ドイツに住んでいたことがあり、タイにもルーツがあります。日本語と英語の両方で育ち、現在はドイツ語とタイ語も勉強しています。',
-      en: "Besides Japan, I've lived in Singapore, India and Germany, and I have Thai heritage. I grew up speaking Japanese and English, and I'm learning German and Thai.",
+      ja: '日本、シンガポール、インド、ドイツで暮らしてきました。タイにもルーツがあります。日本語と英語で育ち、今はドイツ語とタイ語を勉強しています。',
+      en: "I've lived in Japan, Singapore, India and Germany, and I have Thai heritage. I grew up speaking Japanese and English, and I'm learning German and Thai.",
     },
     {
-      ja: '休日はテニスやゲームをしたり、旅行に出かけたりしています。キーボードやゲームなど、ものづくりも趣味です。',
-      en: 'Outside of research I play tennis and video games, and I travel when I can. I also like making things, from keyboards to small games.',
+      ja: '研究以外では、テニスやゲーム、旅行が好きです。キーボードや小さなゲームなど、ものを作るのも好きです。',
+      en: 'Outside of research, I like tennis, video games and travelling. I also like building things, like my own macropad and small games.',
     },
   ] as Text[],
   facts: [
@@ -157,8 +155,8 @@ export const profile = {
     {
       label: { ja: '課外活動', en: 'Outside class' },
       text: {
-        ja: 'NPOでの翻訳ボランティアを中心に、タイの児童養護施設での寮の建設や、国内の農家での農作業などにも取り組んできました。Harvard Model United Nations（模擬国連）にも参加しました。',
-        en: "Volunteer work, mostly translation for nonprofits, along with hands-on projects such as building dormitories at a children's home in Thailand and farm work in rural Japan. Delegate at Harvard Model United Nations.",
+        ja: 'NPOの翻訳ボランティアを中心に活動しています。タイの児童養護施設での寮づくりや、国内の農家での農作業も手伝いました。模擬国連のHarvard Model United Nationsにも参加しました。',
+        en: "I volunteer, mostly translating for nonprofits. I've also helped build dormitories at a children's home in Thailand, worked on farms in rural Japan, and been a delegate at Harvard Model United Nations.",
       },
     },
   ] as { label: Text; text: Text }[],
@@ -179,70 +177,70 @@ export const projects: Project[] = [
     id: 'continuous',
     period: { ja: '2026年10月〜', en: 'Oct 2026 – now' },
     status: { ja: '進行中', en: 'In progress' },
-    title: { ja: '連続手話における少数ショット単語検出', en: 'Few-shot sign spotting in continuous signing' },
+    title: { ja: '連続手話からのFew-shot単語検出', en: 'Few-shot sign spotting in continuous signing' },
     role: { ja: '中澤・大越研究室（学部研究）', en: 'Undergraduate research, Nakazawa and Okoshi Lab' },
     lead: {
-      ja: '会話での手話は、単語の間に区切りがなく連続しています。ユーザーが1〜2回録画して登録した単語を、連続した手話の中からリアルタイムに検出できるかを研究しています。',
-      en: 'In conversation, signs follow one another with no pauses between them. I am studying whether a system can find signs that a user registered from one or two recordings, while someone signs continuously, in real time.',
+      ja: '実際の会話では、手話は区切りなく続きます。1〜2回録画しただけの単語を、その流れの中からリアルタイムで見つける方法を研究しています。',
+      en: "When people actually sign, the signs run together with no pauses. I'm working on spotting specific signs in that stream, in real time, from only one or two recordings of each.",
     },
     body: [
       {
-        ja: '下の研究の認識手法は、1本の映像に1単語だけが含まれることを前提にしていました。映像を一定の長さで区切って照合するため、区切りをまたぐ単語は検出できず、単語の始まりと終わりも学習していません。実際の会話で使うには、この前提をなくす必要があります。',
-        en: 'The recognizer in the project below assumes one sign per clip. It matches fixed-length windows, so a sign that crosses a window edge is missed, and it never learned where a sign begins or ends. Using it in conversation means dropping that assumption.',
+        ja: '以前の手法（下のプロジェクト）は、1本の動画に単語が1つだけ入っている前提でした。単語の始まりと終わりが分からず、区切りをまたぐ単語は見逃してしまいます。この問題を解決するのが今のテーマです。',
+        en: "My earlier recognizer (the next project) expects one sign per clip. It doesn't know where a sign starts or ends, and it misses signs that fall across two windows. That's the problem I'm trying to solve now.",
       },
       {
-        ja: 'まだ初期段階のため、結果はまとまり次第掲載します。',
-        en: 'The work is at an early stage; I will add results once they hold up.',
+        ja: 'まだ途中の段階なので、結果は後日掲載します。',
+        en: "It's still early, so I'll add results later.",
       },
     ],
     figure: 'pipeline',
     caption: {
-      ja: '想定しているシステムの構成。1〜2本の録画で登録した単語をメモリに保持し、入力される手話と1フレームずつ照合します。登録していない手話には反応しないことも条件です。',
-      en: 'The kind of system the project studies: signs registered from one or two clips are kept in memory, and live signing is compared with them frame by frame. Unregistered signs should produce nothing.',
+      ja: '目指しているシステムの全体像。録画した1〜2本の動画を覚えておき、入力された手話と1フレームずつ比べます。登録していない手話には反応しないようにします。',
+      en: 'What the system should do: remember signs from one or two clips, compare live signing with them frame by frame, and stay silent for signs it doesn’t know.',
     },
   },
   {
     id: 'research',
     period: { ja: '2026年4月〜9月', en: 'Apr – Sep 2026' },
-    title: { ja: '骨格特徴点を用いた少数ショット手話認識', en: 'Few-shot sign recognition from pose landmarks' },
+    title: { ja: '骨格特徴点を用いたFew-shot手話認識', en: 'Few-shot sign recognition from pose landmarks' },
     role: { ja: '中澤・大越研究室（学部研究）', en: 'Undergraduate research, Nakazawa and Okoshi Lab' },
     lead: {
-      ja: '学習に含まれない手話を、数本の録画だけで認識できるかを検証しました。評価用の単語を学習データから完全に除いた条件で、MediaPipeの特徴点と動的時間伸縮法（DTW）を使う照合手法をWLASLで評価しています。',
-      en: 'Can a model recognize a sign it was never trained on, from only a few recordings of it? I studied this on WLASL with a landmark encoder and dynamic time warping, keeping every test sign out of training.',
+      ja: '学習していない手話を、数本の録画だけでどこまで認識できるかを調べました。MediaPipeで取り出した手の特徴点をDTW（動的時間伸縮法）で照合し、WLASLデータセットで評価しています。',
+      en: 'I wanted to know how well a model can recognize signs it was never trained on, given only a few recordings of each. I tested this on the WLASL dataset, matching hand landmarks with dynamic time warping (DTW).',
     },
     body: [
       {
-        ja: 'この評価で見つかった3つの問題に対処した結果、未学習の手話での10-way 5-shot正解率が67.1%から76.1%に向上しました。',
-        en: 'Addressing three failure modes that this evaluation exposed raised 10-way 5-shot accuracy on unseen signs from 67.1% to 76.1%.',
+        ja: '途中で見つかった問題を直した結果、未学習の手話の正解率は67.1%から76.1%に上がりました（10語、各5本の録画の場合）。',
+        en: 'After I fixed the problems I found along the way, accuracy on unseen signs went from 67.1% to 76.1% (10 signs, 5 recordings each).',
       },
     ],
     more: [
       {
         heading: { ja: '評価方法', en: 'Setup' },
         text: {
-          ja: 'WLASLで録画が10本以上ある85語を、学習用45語と評価用40語に重複なく分けました。N語をK本ずつ登録し、新しい録画がどの語かを当てる試行を1,000回行って平均をとっています。1ポイント未満の差は、差とはみなしていません。',
-          en: 'The 85 WLASL signs with at least 10 recordings are split into 45 training and 40 test signs, with no sign in both. A model registers K recordings of each of N signs, then classifies new ones. Every number is the mean of 1,000 such episodes, and differences under one point are not claimed.',
+          ja: '録画が10本以上ある85語を使い、45語を学習用、40語を評価用に分けました（重複なし）。N語をK本ずつ見せて、新しい録画がどの語かを当てるテストを1,000回繰り返し、その平均をとっています。',
+          en: 'I used the 85 WLASL signs with at least 10 recordings: 45 for training and 40 for testing, with no overlap. In each test, the model gets K recordings of each of N signs and has to classify new ones. The numbers are averages over 1,000 tests.',
         },
       },
       {
-        heading: { ja: '分かったこと', en: 'Findings' },
+        heading: { ja: '分かったこと', en: 'What I found' },
         text: {
-          ja: '38%のフレームでMediaPipeが手を検出できておらず、ゼロで埋められたその姿勢が、どの手話とも小さいコストで一致していました。また、評価用40語のうち29語は以前の追加学習に使われていたため、追加学習したモデルは、どのモデルも学習していない11語で比較しています。さらに追加学習では、損失は下がり続けるのに、正解率は53%から22%まで落ちていました。',
-          en: 'MediaPipe missed the hands in 38% of frames, and filling them with zeros produced a pose that matched almost any sign cheaply. 29 of the 40 test signs had been used in earlier fine-tuning, so fine-tuned models are compared on the 11 that no model had seen. And during fine-tuning, the loss kept falling while accuracy dropped from 53% to 22%.',
+          ja: 'MediaPipeは38%のフレームで手を見失っていました。そこがゼロで埋められていたため、どの手話とも一致しやすい姿勢になっていました。また、評価用40語のうち29語が以前の追加学習に使われていたと分かったので、追加学習したモデルは残りの11語だけで比べています。さらに、追加学習では損失が下がっているのに、正解率は53%から22%に落ちていました。',
+          en: 'MediaPipe lost the hands in 38% of frames. Those frames were filled with zeros, and the resulting pose matched almost any sign. I also noticed that 29 of the 40 test signs had been used in earlier fine-tuning, so I compare fine-tuned models only on the other 11. And during fine-tuning, the loss kept going down while accuracy dropped from 53% to 22%.',
         },
       },
       {
-        heading: { ja: '対処', en: 'Method' },
+        heading: { ja: '改善したこと', en: 'What I changed' },
         text: {
-          ja: '検出に失敗したフレームでは直前の姿勢を最大5フレーム保持するようにし、正解率が5〜9ポイント上がりました。また、埋め込みをフレームごとに正規化して「全体を縮めるだけで損失が下がる」解をなくすことで、Soft-DTW損失（γ = 0.1）による追加学習が3つの設定すべてで効果を出すようになりました。Soft-DTWをGPUでバッチ計算し、1エポックの学習時間を51分から67秒（RTX 3060 1枚）に短縮しています。',
-          en: 'Missed detections now hold the last detected pose for up to five frames, which added 5 to 9 points. Normalizing every embedding frame to unit length removed the shrinking shortcut, after which fine-tuning with a Soft-DTW loss (γ = 0.1) improved all three settings. Computing Soft-DTW in batches on the GPU cut an epoch from 51 minutes to 67 seconds on one RTX 3060.',
+          ja: '手を見失ったときは直前の姿勢を最大5フレーム保つようにし、正解率が5〜9ポイント上がりました。損失だけが下がっていたのは、モデルが埋め込み全体を縮めていたためです。埋め込みを正規化すると、Soft-DTWによる追加学習が3つの設定すべてで効くようになりました。Soft-DTWの計算もGPUでまとめて行うようにして、1エポックの学習時間を51分から67秒に短縮しました。',
+          en: 'When the hands are lost, I now keep the last pose for up to five frames, which added 5 to 9 points. The loss was going down only because the model was shrinking its embeddings. Normalizing them fixed that, and fine-tuning with Soft-DTW then helped in all three settings. I also batched Soft-DTW on the GPU, which cut an epoch from 51 minutes to 67 seconds.',
         },
       },
       {
         heading: { ja: '限界', en: 'Limitations' },
         text: {
-          ja: '比較に使える語が11語と少なく、WLASLでは同じ人物が学習データと評価データの両方に含まれています。学習も1つのシードでしか行っていません。また、この手法は連続手話には対応しておらず、その課題には上の研究で取り組んでいます。',
-          en: 'The clean test set has only 11 signs, WLASL repeats signers across the split, and training used a single seed. The pipeline also fails on continuous signing, which the project above takes up.',
+          ja: '比較に使えたのは11語だけで、学習と評価に同じ人の映像が含まれています。学習のシードも1つだけです。連続した手話にはまだ対応できておらず、現在取り組んでいます。',
+          en: "Eleven signs is a small test set, the same people appear in the training and test videos, and I trained with only one seed. It also doesn't work on continuous signing, which is what I'm working on now.",
         },
       },
     ],
@@ -253,45 +251,45 @@ export const projects: Project[] = [
     ],
     figure: 'results',
     caption: {
-      ja: '学習に含まれない手話での正解率（WLASL、各設定1,000回の試行の平均）。灰色が元のエンコーダ、青が追加学習後。',
-      en: 'Accuracy on signs never seen in training (WLASL, mean of 1,000 episodes per setting). Gray: the original encoder. Blue: after fine-tuning.',
+      ja: '学習していない手話の正解率。灰色が元のエンコーダ、青が追加学習後です。',
+      en: 'Accuracy on signs the model never trained on. Gray is the original encoder, blue is after fine-tuning.',
     },
   },
   {
     id: 'handy',
     period: { ja: '2024年〜', en: '2024 – now' },
     title: 'Handy',
-    role: { ja: 'Allen Leeと共同開発', en: 'With Allen Lee' },
+    role: { ja: 'Allen Leeと共同開発', en: 'Built with Allen Lee' },
     lead: {
-      ja: '新しい手話を2回録画するだけで登録でき、Webカメラの映像からその場で認識できるWebアプリです。Allen Leeと2人で、アプリ甲子園2024に向けて開発しました。',
-      en: 'A web app that learns a new sign from two recordings and recognizes it live from a webcam. Allen Lee and I built it for App Koshien 2024.',
+      ja: '手話を2回録画するだけで覚えて、Webカメラの映像からその場で認識するWebアプリです。Allen Leeと2人で、アプリ甲子園2024に向けて作りました。',
+      en: 'You teach it a sign by recording it twice, and it recognizes that sign live from your webcam. Allen Lee and I built it for App Koshien 2024.',
     },
     more: [
       {
         heading: { ja: '仕組み', en: 'How it works' },
         text: {
-          ja: 'ReactのフロントエンドからWebSocketでWebカメラの映像をPythonのサーバーに送ります。サーバーではMediaPipeで手の位置を取り出し、エンコーダで各フレームを特徴ベクトルに変換して、登録した録画と動的時間伸縮法（DTW）で照合します。そのため、単語を追加しても再学習は不要です。',
-          en: 'The React frontend streams webcam frames over WebSocket to a Python server. MediaPipe finds the hands, an encoder turns each frame into a feature vector, and dynamic time warping (DTW) matches the sequence against the registered recordings, so adding a sign needs no retraining.',
+          ja: 'ReactのアプリからWebSocketで、Webカメラの映像をPythonのサーバーに送ります。サーバーではMediaPipeで手を見つけ、その動きをエンコーダで特徴ベクトルに変換し、録画した手話とDTWで照合します。そのため、単語を増やしても再学習は要りません。',
+          en: 'The React app sends webcam frames to a Python server over WebSocket. The server finds your hands with MediaPipe, turns their motion into feature vectors, and compares those with your recordings using DTW. That’s why adding a sign needs no retraining.',
         },
       },
       {
         heading: { ja: '担当', en: 'My part' },
         text: {
-          ja: 'エンコーダの学習はAllenが担当し、私はブラウザとサーバー間の通信と、少数の例による照合を担当しました。その後、上の研究で得られた改善の一部（ユーザー自身の録画から判定のしきい値を決める仕組みなど）をアプリにも反映しています。',
-          en: "Allen trained the original encoder; I built the streaming between browser and server and the few-shot matching. Some fixes from the research above later went back into the app, such as a rejection threshold calibrated from each user's own recordings.",
+          ja: 'エンコーダの学習はAllen、ブラウザとサーバーの通信と照合の部分は私が担当しました。その後、研究で見つけた改善もアプリに取り入れています。たとえば、判定のしきい値はユーザー自身の録画から決めています。',
+          en: "Allen trained the original encoder. I built the streaming between the browser and server, and the matching. Since then I've brought some fixes from my research back into the app, like setting the match threshold from each user's own recordings.",
         },
       },
     ],
     award: {
       ja: 'アプリ甲子園2024 AI開発部門 準優勝、モンスターラボ賞',
-      en: 'Second place, AI development category, and the Monster Lab Prize at App Koshien 2024',
+      en: 'Runner-up in AI development and Monster Lab Prize, App Koshien 2024',
     },
     stack: 'Python, PyTorch, MediaPipe, React, TypeScript, WebSocket',
     links: [{ label: { ja: 'コード', en: 'Code' }, href: HANDY_REPO }],
     figure: 'handy',
     caption: {
-      ja: '新しい手話を2回録画して登録し、その場で認識しているところ。',
-      en: 'Registering a new sign from two recordings, then recognizing it live.',
+      ja: '新しい手話を2回録画して、その場で認識しているところ。',
+      en: 'Teaching Handy a new sign, then using it live.',
     },
   },
 ];
@@ -306,20 +304,20 @@ export const earlier: Entry[] = [
     title: 'GazeSwin',
     role: { ja: 'Cambridge Center for International Research（CCIR）', en: 'Cambridge Center for International Research (CCIR)' },
     text: {
-      ja: 'スマートフォンの前面カメラの画像から、画面のどこを見ているかを推定するモデルです。Swin TransformerとCBAMを用い、学習に含まれない人物での平均誤差は2.33 cmでした。',
-      en: "A model that estimates where someone is looking on a phone screen from the front camera, using Swin Transformers with CBAM attention. On people it hadn't seen in training, its average error was 2.33 cm.",
+      ja: 'スマートフォンの前面カメラの画像から、画面のどこを見ているかを推定するモデルです。Swin TransformerとCBAMを使い、学習に含まれない人での平均誤差は2.33 cmでした。',
+      en: "A model that estimates where you're looking on a phone screen from the front camera, using Swin Transformers with CBAM attention. Its average error on people it had never seen was 2.33 cm.",
     },
     more: [
       {
         text: {
-          ja: '入力はiTrackerと同じ（両目と顔の画像、画像内での顔の位置）で、畳み込み層の代わりにSwin TransformerとCBAMを使っています。前処理と学習のパイプラインを構築し、GazeCaptureの約39万フレームを人物単位で分割して学習しました。Dr. Robail Yasrabにご指導いただきました。',
-          en: "It takes iTracker's inputs (both eyes, the face, and a grid marking where the face is in the frame) and replaces the convolutional layers with Swin Transformer blocks followed by CBAM. I built the preprocessing and training pipeline and trained on about 390,000 GazeCapture frames, split by person, with guidance from Dr. Robail Yasrab.",
+          ja: '入力はiTrackerと同じで、両目と顔の画像、画像内での顔の位置です。畳み込み層をSwin TransformerとCBAMに置き換え、前処理から学習までのコードを書きました。学習にはGazeCaptureの約39万フレームを使い、人物ごとに分割しています。Dr. Robail Yasrabにご指導いただきました。',
+          en: "The inputs are the same as iTracker's: both eyes, the face, and where the face is in the frame. I replaced the convolutional layers with Swin Transformer blocks and CBAM, wrote the preprocessing and training code, and trained it on about 390,000 GazeCapture frames, split by person. Dr. Robail Yasrab advised me.",
         },
       },
       {
         text: {
-          ja: '2026年に、論文を2ページの短い版に改訂しました。元の版では他のモデルと比較していましたが、その学習条件を確認できなくなったため、改訂版ではこのモデル自体の結果と限界のみを載せています。',
-          en: "In 2026 I rewrote the paper as a two-page short version. The original compared against baselines whose training I can no longer verify, so the revision reports only this model's results and states its limits.",
+          ja: '2026年に、論文を2ページに書き直しました。元の論文では他のモデルとも比較していましたが、その学習条件を今は確認できないため、自分のモデルの結果だけを載せています。',
+          en: "In 2026 I rewrote the paper as a short two-page version. The original compared it with other models, but I can no longer check how those were trained, so the new version only reports my own model's results.",
         },
       },
     ],
@@ -328,8 +326,8 @@ export const earlier: Entry[] = [
       shots: [0, 1],
       kind: 'paper',
       caption: {
-        ja: '2026年に改訂した2ページの論文。1ページ目にモデル、2ページ目に結果と限界をまとめています。',
-        en: 'The revised two-page paper (2026): the model on page 1, results and limits on page 2.',
+        ja: '2026年に書き直した2ページの論文。',
+        en: 'The two-page paper, rewritten in 2026.',
       },
     },
     mediaLabel: { ja: '論文のページ', en: 'Paper pages' },
@@ -360,14 +358,14 @@ export const earlier: Entry[] = [
     title: { ja: 'AR歴史ビューア', en: 'AR Historical Viewer' },
     role: { ja: '東京都・日本マイクロソフト主催のハッカソン', en: 'Tokyo Metropolitan Government and Microsoft Japan hackathon' },
     text: {
-      ja: '4日間のハッカソンで開発したスマートフォンアプリです。写真を撮ると、画像生成モデルがその場所の昔の姿を想像して描き出します。チームでは技術面のリーダーを務めました。',
-      en: 'A phone app built in a four-day hackathon: take a photo of a place, and a generative model turns it into an image of how the place might have looked long ago. I led the team’s technical work.',
+      ja: '4日間のハッカソンで、チームで作ったスマートフォンアプリです。撮った写真をもとに、その場所の昔の風景を画像生成モデルが描きます。技術面のリーダーを務めました。',
+      en: 'A phone app my team built in a four-day hackathon. You take a photo of a place, and an image model imagines how it might have looked long ago. I led the technical side.',
     },
     more: [
       {
         text: {
-          ja: 'フロントエンドをReactで開発しました。カメラ画面、生成した画像のアルバムと地図、three.jsによる3DのAR表示を備えています。撮影した写真はHugging FaceのAPI経由で画像変換モデル（Stable Diffusion XL）に送っています。',
-          en: 'I built the React frontend: a camera view, an album and map of the generated images, and a 3D AR view in three.js. Photos go to an image-to-image model (Stable Diffusion XL) through the Hugging Face API.',
+          ja: 'Reactでフロントエンドを作りました。カメラ画面、生成した画像のアルバムと地図、three.jsの3D表示があります。写真はHugging FaceのAPIを通してStable Diffusion XLに送っています。',
+          en: 'I built the React frontend: the camera, an album and map of the generated images, and a 3D AR view in three.js. Photos go to Stable Diffusion XL through the Hugging Face API.',
         },
       },
     ],
@@ -379,8 +377,8 @@ export const earlier: Entry[] = [
         en: 'A turning model of a city block, with a phone in front showing the same block as an old town',
       },
       caption: {
-        ja: 'アプリのイメージ。スマートフォンの画面に、同じ場所の昔の姿が映ります。',
-        en: 'The idea: the phone shows a generated past over today’s street.',
+        ja: 'アプリのイメージ。スマートフォンに、同じ場所の昔の姿が映ります。',
+        en: 'The idea: your phone shows the same street as it might have looked long ago.',
       },
     },
   },
@@ -390,17 +388,17 @@ export const earlier: Entry[] = [
     title: 'FIRST Robotics Competition',
     role: { ja: 'Hibana Technology（共同創設者、技術リード）', en: 'Hibana Technology, co-founder and technical lead' },
     text: {
-      ja: '高校でロボットチームを共同設立し、技術リーダーを務めました。100万円以上の活動資金を集め、2024年のHawaii Regional（ハワイ地区大会）に出場しました。',
-      en: 'I co-founded a high school robotics team and led its technical work. We raised over ¥1 million to fund the season and competed at the 2024 Hawaii Regional.',
+      ja: '高校時代に仲間とロボットチームを立ち上げ、技術リーダーを務めました。100万円以上の活動資金を集め、2024年にハワイ地区大会（Hawaii Regional）に出場しました。',
+      en: 'I co-founded a robotics team in high school and led the technical side. We raised over ¥1 million and competed at the Hawaii Regional in 2024.',
     },
     more: [
       {
         text: {
-          ja: '操縦者の入力から4つのモジュールそれぞれの車輪の向きと速度を計算する、スワーブドライブのプログラムを書きました。これにより、ロボットは向きを変えながら任意の方向に移動できます。配線などの電装も担当し、後輩への指導もしました。',
-          en: "I programmed the swerve drive, which turns the driver's input into a steering angle and wheel speed for each of the four modules, so the robot can drive in any direction while turning. I also did the wiring and electronics, and taught both to newer members.",
+          ja: '4つの車輪がそれぞれ向きを変える、スワーブドライブのプログラムを書きました。ロボットは回転しながら、どの方向にも動けます。配線などの電装も担当し、後輩にも教えました。',
+          en: 'I wrote the code for the swerve drive, where each of the four wheels steers on its own, so the robot can move in any direction while turning. I also did the wiring and electronics, and taught both to newer members.',
         },
       },
-      { text: { ja: 'チームは今も活動を続けています。', en: 'The team is still competing.' } },
+      { text: { ja: 'チームは今も活動しています。', en: 'The team is still going.' } },
     ],
     figure: {
       shots: [1, { at: 0, focus: '50% 55%' }, { at: 2, focus: '50% 78%' }],
@@ -458,26 +456,26 @@ export const earlier: Entry[] = [
     title: 'AWS DeepRacer',
     role: 'AWS DeepRacer Student League',
     text: {
-      ja: 'AWSが毎月開催する自動運転レースのリーグに参加し、強化学習モデルを訓練しました。オープンソースのK1999実装をもとに各コースを独自に分析し、走行ラインに沿って速く走るほど報酬が高くなる報酬関数を設計しました。',
-      en: "Trained reinforcement learning models for AWS's monthly autonomous racing league. I built on an open-source K1999 race-line implementation with my own analysis of each track, and wrote reward functions that pay the car for following the line at speed.",
+      ja: 'AWSが毎月開く自動運転レースに参加し、強化学習でモデルを訓練しました。オープンソースのツールで走行ラインを計算し、コースごとに自分で分析を加えて、それをもとに報酬関数を作りました。',
+      en: "I trained reinforcement learning models for AWS's monthly autonomous racing league. I computed racing lines with an open-source tool, added my own analysis of each track, and wrote the reward functions around that.",
     },
     more: [
       {
         text: {
-          ja: 'K1999は、コースの幅を使ってコーナーをなるべく緩やかに曲がる走行ラインを計算します。分析ではそのラインの曲率から各地点の速度を推定し、加減速の限界も考慮して、コーナーとブレーキの位置、ラップタイムの目安を求めます。',
-          en: "K1999 computes a racing line that takes each corner as wide as the track allows. My analysis estimates a speed for every point from the line's curvature, limited by how quickly the car can brake and accelerate, which gives the corners, the braking zones and an estimated lap time.",
+          ja: 'K1999は、コースの幅をいっぱいに使って、なるべく緩やかに曲がるラインを求めるアルゴリズムです。そのラインの曲がり具合から、各地点で出せる速度、ブレーキが必要な場所、おおよそのラップタイムを見積もりました。',
+          en: 'K1999 is an algorithm that finds a line taking each corner as wide as the track allows. From how sharply that line bends, I estimated how fast the car can go at each point, where it has to brake, and a rough lap time.',
         },
       },
       {
         text: {
-          ja: 'さらに、ライン上で必要なステアリング角と速度の組をk-meansでまとめ、モデルが選ぶ行動の候補（行動空間）をコースごとに設計します。走行ラインの計算にはChristopher Thompson氏のK1999実装（MITライセンス）を使っています。',
-          en: "It then clusters the steering angles and speeds needed along the line with k-means, giving the model a small set of actions fitted to the track instead of a generic grid. The race lines themselves come from Christopher Thompson's K1999 code (MIT license).",
+          ja: '次に、ラインに必要なステアリング角と速度をk-meansでまとめ、コースに合った少数の行動からモデルが選べるようにしました。走行ラインの計算には、Christopher Thompson氏のK1999実装（MITライセンス）を使っています。',
+          en: "Then I grouped the steering angles and speeds the line needs with k-means, so the model chooses from a few actions that suit the track. The racing lines come from Christopher Thompson's K1999 code (MIT license).",
         },
       },
     ],
     award: {
       ja: '参加者3,800人以上のうち世界100位以内、AWS AI & ML Scholarship',
-      en: 'Global top 100 of more than 3,800 students, and the AWS AI & ML Scholarship',
+      en: 'Top 100 worldwide out of more than 3,800 students, and the AWS AI & ML Scholarship',
     },
     links: [{ label: { ja: '分析のコード', en: 'Analysis code' }, href: `${SITE_REPO}/blob/main/tools/deepracer.py` }],
     figure: {
@@ -485,11 +483,11 @@ export const earlier: Entry[] = [
       data: true,
       alt: {
         ja: 'Thunder Hill Proのコースと走行ライン。ラインの高さと色が推定速度を表す',
-        en: 'The Thunder Hill Pro track and race line; the height and colour of the band show estimated speed',
+        en: 'The Thunder Hill Pro track and race line; the height and color of the band show estimated speed',
       },
       caption: {
-        ja: 'Thunder Hill Proの走行ライン。帯の高さと色は、曲率から推定した速度を表しています。',
-        en: 'The Thunder Hill Pro race line. The height and colour of the band show the speed estimated from curvature.',
+        ja: 'Thunder Hill Proの走行ライン。帯の高さと色が、推定した速度を表しています。',
+        en: 'The racing line for Thunder Hill Pro. Height and color show the estimated speed.',
       },
     },
     mediaLabel: { ja: '分析の図', en: 'Analysis figures' },
@@ -499,7 +497,7 @@ export const earlier: Entry[] = [
         alt: { ja: 'Thunder Hill Proの走行ラインの分析', en: 'Analysis of the Thunder Hill Pro race line' },
         caption: {
           ja: 'Thunder Hill Pro（2024年3月に計算した走行ライン）の分析。左：推定速度で色分けしたラインとコーナー。右上：距離ごとの速度。右下：k-meansで選んだ行動空間。速度は曲率からの推定で、実測ではありません。',
-          en: 'Analysis of the Thunder Hill Pro race line computed in March 2024. Left: the line coloured by estimated speed, with corners numbered. Top right: speed along the lap. Bottom right: the action space chosen by k-means. Speeds are estimated from curvature, not measured.',
+          en: 'Analysis of the Thunder Hill Pro race line computed in March 2024. Left: the line colored by estimated speed, with corners numbered. Top right: speed along the lap. Bottom right: the action space chosen by k-means. Speeds are estimated from curvature, not measured.',
         },
       },
       {
@@ -519,26 +517,23 @@ export const made: Entry[] = [
     id: 'macropad',
     title: { ja: 'マクロパッドとフットペダル', en: 'Macropad and foot pedal' },
     text: {
-      ja: '9個のキー、小型のOLED画面、ノブを備えたマクロパッドと、フットペダルを一から自作しました。',
-      en: 'A nine-key macropad with a small OLED screen and a knob, and a foot pedal, both built from scratch.',
+      ja: '9個のキー、小さな画面、ノブがついたマクロパッドと、フットペダルを自作しました。',
+      en: 'I built a nine-key macropad with a small screen and a knob, and a foot pedal, from scratch.',
     },
     figure: {
-      scene: 'macropad',
-      alt: {
-        ja: '9個のキー、OLED画面、ノブのついたマクロパッドとフットペダル',
-        en: 'A macropad with nine keys, an OLED screen and a knob, next to a foot pedal',
-      },
+      shots: [1, { at: 0, focus: '50% 100%' }, { at: 2, focus: '32% 50%' }],
+      kind: 'prints',
       caption: {
-        ja: 'キーを押すと、画面に現在のキー配置が表示されます。',
-        en: 'Pressing keys; the screen shows which layout is active.',
+        ja: '裏側の配線、完成したマクロパッド、キー配置を切り替えているところ。',
+        en: 'The wiring underneath, the finished macropad, and switching key layouts.',
       },
     },
     mediaLabel: { ja: '写真・動画', en: 'Photos and video' },
     more: [
       {
         text: {
-          ja: 'スイッチをマイコンに配線してプログラムを書き、キー配置を切り替えるPythonの常駐アプリ（タスクトレイで動作）も作りました。画面には現在の配置が表示されます。',
-          en: 'I wired the switches to a microcontroller and programmed it, and wrote a Python app that runs in the system tray and switches between key layouts. The screen shows which layout is active.',
+          ja: 'スイッチをマイコンに配線してプログラムを書き、キー配置を切り替えるパソコン用のPythonアプリも作りました。画面には今の配置が表示されます。',
+          en: 'I wired the switches to a microcontroller, programmed it, and wrote a small Python app for the computer that switches key layouts. The screen shows which layout is on.',
         },
       },
     ],
@@ -561,8 +556,8 @@ export const made: Entry[] = [
         video: true,
         alt: { ja: 'マクロパッドとパソコン側のアプリ', en: 'The macropad and its companion app' },
         caption: {
-          ja: 'キー配置を切り替えると、画面に現在の配置が表示されます。モニターに映っているのは、パソコン側のPythonアプリです。',
-          en: 'Switching key layouts; the screen shows which one is active. The code on the monitor is the Python companion app.',
+          ja: 'キー配置を切り替えているところ。途中でモニターに映るのは、パソコン側のPythonアプリです。',
+          en: 'Switching key layouts. The code on the monitor is the Python app that runs on the computer.',
         },
       },
     ],
@@ -572,22 +567,22 @@ export const made: Entry[] = [
     period: '2026',
     title: { ja: 'ゲーム制作', en: 'Making games' },
     text: {
-      ja: '最近、ゲーム制作を始めました。授業で作ったパズルアクションゲームと、ロボットに教えて育てるゲームの試作に取り組んでいます。',
-      en: "I've recently started making games: a puzzle platformer for a class, and a prototype about teaching robots.",
+      ja: '最近、ゲームも作り始めました。授業で作ったパズルアクションの「Patch」と、ロボットに教えて育てる「Syntherra」（試作中）です。',
+      en: 'I recently started making games: Patch, a puzzle platformer I made for a class, and Syntherra, a prototype where you teach robots.',
     },
     more: [
       {
         heading: 'Patch',
         text: {
-          ja: '各ステージは「壊れた部屋」で、オブジェクトを置いたり「トゲは危険」のようなルールを書き換えたりして直し、ゴールの旗まで走ります。PythonとPyxelで開発し、スプライトと効果音も自作しました。',
-          en: 'Each level is a broken room that you fix by placing objects and rewriting its rules, like “spike is deadly”, then run to the flag. Written in Python with Pyxel; I made the sprites and sounds myself.',
+          ja: 'どのステージも「壊れた部屋」です。ものを置いたり、「トゲは危険」のようなルールを書き換えたりして直し、旗まで走ります。PythonとPyxelで作り、絵と効果音も自作しました。',
+          en: 'Every level is a broken room. You fix it by placing objects and rewriting rules like “spike is deadly”, then run to the flag. I wrote it in Python with Pyxel and made the sprites and sounds myself.',
         },
       },
       {
         heading: 'Syntherra',
         text: {
-          ja: 'Pythonに似た小さな言語でロボットに教えると、裏で実際にscikit-learnのモデルが学習されるゲームです。Godotで試作中です。',
-          en: 'A game I’m prototyping in Godot, where you teach robots through a small Python-like language and the teaching trains real scikit-learn models.',
+          ja: 'Pythonに似た小さな言語でロボットに教えると、裏で本物のscikit-learnのモデルが学習されます。Godotで試作しています。',
+          en: 'You teach robots in a small Python-like language, and behind the scenes that trains real scikit-learn models. I’m prototyping it in Godot.',
         },
       },
     ],
@@ -595,19 +590,25 @@ export const made: Entry[] = [
       shots: [0, 1],
       kind: 'screens',
       caption: {
-        ja: 'Patchの実際の画面。ルールを「トゲは歩ける」に書き換えて、トゲの上を走っているところと、ルールを編集するCODEタブ。',
-        en: 'Patch, as it runs: after rewriting “spike is deadly” to “spike is walkable”, the run goes straight over the spikes; behind it, the CODE tab where the rules are edited.',
+        ja: 'Patchのタイトル画面と、ルールを「トゲは歩ける」に書き換えてトゲの上を走っているところ。',
+        en: 'Patch: the title screen, and running over the spikes after changing “spike is deadly” to “spike is walkable”.',
       },
     },
     mediaLabel: { ja: 'Patchの画面', en: 'Patch screenshots' },
     media: [
       {
+        src: media('games/patch-title.webp'),
+        thumb: media('games/patch-title-sm.webp'),
+        alt: { ja: 'Patchのタイトル画面', en: 'The title screen of Patch' },
+        caption: { ja: 'タイトル画面。スプライトはすべて自作です。', en: 'The title screen. All the sprites are my own.' },
+      },
+      {
         src: media('games/patch-run.webp'),
         thumb: media('games/patch-run-sm.webp'),
         alt: { ja: 'トゲの上を走るキャラクター', en: 'The character running over the spikes' },
         caption: {
-          ja: 'ステージ4「Defang the Spikes」。「spike is deadly」を「spike is walkable」に書き換えたので、トゲの上を歩いてゴールまで行けます。',
-          en: 'Level 4, “Defang the Spikes”: with “spike is deadly” rewritten as “spike is walkable”, the run walks over the spikes to the flag.',
+          ja: 'ステージ4「Defang the Spikes」。「spike is deadly」を「spike is walkable」に書き換えたので、トゲの上を歩いて旗まで行けます。',
+          en: 'Level 4, “Defang the Spikes”. I changed “spike is deadly” to “spike is walkable”, so the player can walk straight over them to the flag.',
         },
       },
       {
@@ -615,15 +616,9 @@ export const made: Entry[] = [
         thumb: media('games/patch-code-sm.webp'),
         alt: { ja: 'ルールの一覧を編集するCODEタブ', en: 'The CODE tab, editing the list of rules' },
         caption: {
-          ja: 'CODEタブ。各ステージは短いルールの一覧で動いていて、鍵のない行は単語を入れ替えられます。上のプレビューにすぐ反映されます。',
-          en: 'The CODE tab: each level runs a short list of rules, and unlocked lines can have their words swapped. The preview above updates as you edit.',
+          ja: 'ルールを編集するCODEタブ。鍵のついていない行は単語を入れ替えられ、結果は上のプレビューにすぐ反映されます。',
+          en: 'The CODE tab, where you edit the rules. You can swap words on any line without a lock, and the preview above updates right away.',
         },
-      },
-      {
-        src: media('games/patch-title.webp'),
-        thumb: media('games/patch-title-sm.webp'),
-        alt: { ja: 'Patchのタイトル画面', en: 'The title screen of Patch' },
-        caption: { ja: 'タイトル画面。スプライトはすべて自作です。', en: 'The title screen. All the sprites are my own.' },
       },
     ],
   },
@@ -646,16 +641,16 @@ export const experience: Line[] = [
     period: { ja: '2026年4月〜', en: 'Apr 2026 – now' },
     title: { ja: '慶應義塾大学 中澤・大越研究室', en: 'Nakazawa and Okoshi Lab, Keio University' },
     text: {
-      ja: '少数の例から手話を認識する手法を研究しています。現在は連続手話に取り組んでいます。',
-      en: 'Undergraduate research on few-shot sign language recognition, now on continuous signing.',
+      ja: '少ない録画から手話を認識する研究をしています。現在のテーマは連続手話です。',
+      en: "I research how to recognize signs from only a few examples. I'm now working on continuous signing.",
     },
   },
   {
     period: { ja: '2025年6月〜9月', en: 'Jun – Sep 2025' },
     title: { ja: 'Side International（ローカライズQA）', en: 'Localization QA, Side International' },
     text: {
-      ja: 'ローカライズされたソフトウェアをテストし、翻訳・用語・画面表示の不具合を報告しました。新しいビルドの回帰テストも担当しました。',
-      en: 'Tested localized software for translation, terminology and UI defects, and ran regression tests on new builds.',
+      ja: 'ローカライズされたソフトウェアをテストし、翻訳や用語、画面表示の問題を報告しました。新しいビルドの回帰テストも担当しました。',
+      en: 'I tested localized software for translation, terminology and display problems, and ran regression tests on new builds.',
     },
   },
   {
@@ -663,7 +658,7 @@ export const experience: Line[] = [
     title: 'Cambridge Center for International Research',
     text: {
       ja: '研究プログラム（Cambridge Future Scholar）でGazeSwinを開発しました。',
-      en: 'Research program (Cambridge Future Scholar), where I built GazeSwin.',
+      en: 'A research program (Cambridge Future Scholar) where I built GazeSwin.',
     },
   },
 ];
@@ -676,8 +671,8 @@ export const education: Line = {
   },
   sub: { ja: '慶應義塾大学 環境情報学部（湘南藤沢キャンパス）', en: 'Keio University, Shonan Fujisawa Campus' },
   text: {
-    ja: 'コンピュータサイエンスとAIを中心に履修（英語学位プログラムGIGA）。GPA 3.87/4.0。',
-    en: 'Coursework centred on computer science and AI, in the English-taught GIGA Program. GPA 3.87/4.0.',
+    ja: 'コンピュータサイエンスとAIを中心に、英語で学んでいます（GIGAプログラム）。GPA 3.87/4.0。',
+    en: 'I focus on computer science and AI, and my courses are taught in English (GIGA Program). GPA 3.87/4.0.',
   },
 };
 
@@ -701,7 +696,7 @@ export const skills: { label: Text; items: Text }[] = [
   {
     label: { ja: '機械学習', en: 'Machine learning' },
     items: {
-      ja: 'PyTorch、MediaPipe、少数ショット学習、DTW、Vision Transformer、強化学習',
+      ja: 'PyTorch、MediaPipe、Few-shot学習、DTW、Vision Transformer、強化学習',
       en: 'PyTorch, MediaPipe, few-shot learning, DTW, vision transformers, reinforcement learning',
     },
   },

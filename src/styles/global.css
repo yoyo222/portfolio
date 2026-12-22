@@ -326,13 +326,6 @@ main,
   background: var(--plate);
 }
 
-.romaji {
-  margin-top: 0.5rem;
-  color: var(--graphite);
-  font-size: 1.0625rem;
-  font-weight: 500;
-}
-
 .tagline {
   max-width: 30rem;
   margin-top: 1.5rem;

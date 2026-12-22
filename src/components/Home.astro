@@ -27,7 +27,7 @@ const nav = [
 ---
 
 <header class="bar">
-  <a class="wordmark" href={paths[lang]}>{t(profile.name, lang)}</a>
+  <a class="wordmark" href={paths[lang]}>{profile.name}</a>
   <nav class="sections" aria-label={lang === 'ja' ? 'ページ内' : 'On this page'}>
     {nav.map(({ href, label }) => <a href={href}>{t(label, lang)}</a>)}
   </nav>
