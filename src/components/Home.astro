@@ -20,6 +20,7 @@ const { user, domain } = profile.email;
 const figures = { results: Results, handy: Demo, pipeline: Pipeline };
 const nav = [
   { href: '#projects', label: ui.projects },
+  { href: '#made', label: ui.madeNav },
   { href: '#experience', label: ui.experience },
   { href: '#about', label: ui.about },
 ];
@@ -111,6 +112,11 @@ const nav = [
     <Entries entries={earlier} lang={lang} />
   </section>
 
+  <section class="section" id="made" aria-labelledby="made-title">
+    <h2 id="made-title">{t(ui.made, lang)}</h2>
+    <Entries entries={made} lang={lang} />
+  </section>
+
   <section class="section" id="experience" aria-labelledby="experience-title">
     <h2 id="experience-title">{t(ui.experience, lang)}</h2>
     <ol class="rows">
@@ -193,10 +199,6 @@ const nav = [
     </div>
   </section>
 
-  <section class="section" id="made" aria-labelledby="made-title">
-    <h2 id="made-title">{t(ui.made, lang)}</h2>
-    <Entries entries={made} lang={lang} />
-  </section>
 
   <section class="section" id="contact" aria-labelledby="contact-title">
     <h2 id="contact-title">{t(ui.contact, lang)}</h2>

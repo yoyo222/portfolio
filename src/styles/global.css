@@ -46,6 +46,8 @@
 }
 
 html {
+  /* 16px on phones and laptops, growing to 18px on wide screens so the page doesn't look zoomed out. */
+  font-size: clamp(100%, 0.5vw + 0.65rem, 112.5%);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: 1.5rem;
@@ -257,8 +259,13 @@ main,
 }
 
 .lang > * {
-  padding: 0.2rem 0.4rem;
-  border-radius: 6px;
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.45rem;
+  border-radius: 8px;
+  line-height: 1;
 }
 
 .lang [aria-current] {
@@ -1005,13 +1012,91 @@ main,
   left: 45%;
 }
 
-:root[data-theme='dark'] .shots-paper img {
+/* Prints: photos with a white border, laid on the plate like the paper pages */
+
+.shots-prints .shot,
+.shots-screens .shot {
+  position: absolute;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 12px 28px -12px rgb(0 0 0 / 0.4);
+  transform: rotate(var(--tilt));
+}
+
+.shots-prints .shot {
+  width: 29%;
+  padding: 0.35rem;
+  background: #fff;
+}
+
+.shots-prints .shot img {
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.shots-prints .shot:nth-of-type(1) {
+  --tilt: -4deg;
+  top: 17%;
+  left: 7%;
+}
+
+.shots-prints .shot:nth-of-type(2) {
+  --tilt: 1.5deg;
+  z-index: 1;
+  top: 11%;
+  left: 35%;
+  width: 31%;
+}
+
+.shots-prints .shot:nth-of-type(3) {
+  --tilt: 4.5deg;
+  top: 18%;
+  left: 64%;
+}
+
+.shots-prints .shot-play {
+  right: 0.85rem;
+  bottom: 0.85rem;
+}
+
+/* Screens: game screenshots stacked like windows, kept pixel-sharp */
+
+.shots-screens .shot {
+  width: 66%;
+  overflow: hidden;
+  border: 1px solid rgb(0 0 0 / 0.5);
+  border-radius: 6px;
+  background: #000;
+}
+
+.shots-screens .shot img {
+  aspect-ratio: 600 / 380;
+  image-rendering: pixelated;
+}
+
+.shots-screens .shot:nth-of-type(1) {
+  --tilt: -1.5deg;
+  z-index: 1;
+  top: 24%;
+  left: 7%;
+}
+
+.shots-screens .shot:nth-of-type(2) {
+  --tilt: 2deg;
+  top: 9%;
+  left: 29%;
+}
+
+:root[data-theme='dark'] .shots-paper img,
+:root[data-theme='dark'] .shots-prints .shot {
   filter: brightness(0.9);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .shots-photos .shot img,
-  .shots-paper .shot {
+  .shots-paper .shot,
+  .shots-prints .shot,
+  .shots-screens .shot {
     transition: transform 0.35s ease;
   }
 
@@ -1019,7 +1104,9 @@ main,
     transform: scale(1.04);
   }
 
-  .shots-paper .shot:hover {
+  .shots-paper .shot:hover,
+  .shots-prints .shot:hover,
+  .shots-screens .shot:hover {
     transform: translateY(-6px) rotate(var(--tilt));
   }
 }

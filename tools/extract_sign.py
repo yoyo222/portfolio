@@ -1,14 +1,17 @@
 """Build the signing animation on the home page from video clips, one clip per sign.
 
     python tools/extract_sign.py \
-        --clip HELLO:hello.mp4:8:37 --clip ME:me.mp4:714:722 \
+        --clip HELLO:hello.mp4:8:37 --clip ME:me.mp4:714:722 --pause 12 \
         --spell Y-O-T-A:a.mp4:0:22 --letter y.mp4:46:62 --letter o.mp4:2:20 --letter t.mp4:2:20 --letter a.mp4:2:20 \
         --clip NICE:nice.mp4:28:64 --clip MEET:meet.mp4:16:45 --clip YOU:you.mp4:28:66
 
 Each clip is GLOSS:VIDEO:FIRST_FRAME:LAST_FRAME, and the clips play in the order given.
 MediaPipe Holistic tracks the body, both hands and the face. Every clip is scaled to the same
-shoulder width, so clips of different signers line up, and the clips are joined with short eased
-transitions into one loop. Start the first clip and end the last one with the hands at rest.
+shoulder width, so clips of different signers line up, and the clips are joined with eased
+transitions into one loop. A transition takes longer when the hands have further to travel
+(elbows, wrists and fingertips, so a change of handshape counts too), keeping every move between signs at
+about the same speed. --pause N holds the last frame of the clip
+before it for N more frames. Start the first clip and end the last one with the hands at rest.
 
 A fingerspelled word (--spell) takes the body and face from a clip of someone holding a letter,
 and the dominant hand from one --letter clip per letter. Each handshape is turned and scaled to
@@ -253,7 +256,9 @@ def main() -> None:
     parser.add_argument("--hand", choices=("right", "left"), default="right", help="the hand that fingerspells")
     parser.add_argument("--hold", type=int, default=9, help="frames each letter is held")
     parser.add_argument("--shift", type=int, default=4, help="frames between letters")
-    parser.add_argument("--blend", type=int, default=8, help="frames of transition between clips")
+    parser.add_argument("--blend", type=int, default=8, help="fewest frames of transition between clips")
+    parser.add_argument("--reach", type=float, default=0.075, help="most a hand point moves per transition frame, in shoulder widths")
+    parser.add_argument("--pause", type=int, action="append", default=[], help="hold the last frame of the clip before it this many frames")
     parser.add_argument("--rest", type=int, default=14, help="frames held at rest before the loop restarts")
     parser.add_argument("--fps", type=float, default=15.0, help="frame rate of the output")
     parser.add_argument("--out", type=Path, default=OUT)
@@ -261,6 +266,7 @@ def main() -> None:
 
     # Keep the order of --clip and --spell as typed; each --letter belongs to the --spell before it.
     steps, argv = [], sys.argv[1:]
+    pauses = {}
     for flag, value in zip(argv, argv[1:]):
         if flag == "--clip":
             steps.append(("clip", value, []))
@@ -268,6 +274,8 @@ def main() -> None:
             steps.append(("spell", value, []))
         elif flag == "--letter":
             steps[-1][2].append(value)
+        elif flag == "--pause":
+            pauses[len(steps) - 1] = int(value)
 
     def load(spec: str):
         video, first, last = spec.rsplit(":", 2)
@@ -279,6 +287,8 @@ def main() -> None:
         fps, clip = load(rest)
         if kind == "spell":
             clip = spell_frames(clip, [load(letter)[1] for letter in letters], args.hand, args.hold, args.shift)
+        if pauses.get(len(clips)):
+            clip = {key: None if v is None else np.concatenate([v, np.repeat(v[-1:], pauses[len(clips)], axis=0)]) for key, v in clip.items()}
         clips.append((gloss, fps, clip))
         print(f"{gloss}: {len(clip['pose'])} frames, left hand {clip['lv'].mean():.0%}, right hand {clip['rv'].mean():.0%}")
 
@@ -293,17 +303,33 @@ def main() -> None:
     pack = lambda c, i: np.concatenate(
         [c["pose"][i].ravel(), c["left"][i].ravel(), c["right"][i].ravel(), c["face"][i].ravel(), [c["lv"][i], c["rv"][i]]]
     )
+    hands = {"lv": 2 * len(POSE), "rv": 2 * len(POSE) + 42}
+
+    def steps_between(a, b, least):
+        # The furthest an elbow, a wrist or a point of a hand visible at both ends has to travel.
+        arms = np.array([POSE.index(i) for i in (13, 14, 15, 16)])
+        d = (b[: 2 * len(POSE)] - a[: 2 * len(POSE)]).reshape(-1, 2)[arms]
+        travel = np.hypot(d[:, 0], d[:, 1]).max()
+        for flag, (start, seen) in zip(("lv", "rv"), ((hands["lv"], -2), (hands["rv"], -1))):
+            if a[seen] > 0.5 and b[seen] > 0.5:
+                d = (b[start:start + 42] - a[start:start + 42]).reshape(21, 2)
+                travel = max(travel, np.hypot(d[:, 0], d[:, 1]).max())
+        return max(least, int(np.ceil(travel / args.reach)))
+
     frames, glosses = [], []
     for k, (gloss, _, clip) in enumerate(clips):
         if k:
             a, b = frames[-1], pack(clip, 0)
-            frames += [a + (b - a) * ease(j / (args.blend + 1)) for j in range(1, args.blend + 1)]
+            n = steps_between(a, b, args.blend)
+            print(f"  -> {gloss}: {n} frames of transition")
+            frames += [a + (b - a) * ease(j / (n + 1)) for j in range(1, n + 1)]
         start = len(frames)
         frames += [pack(clip, i) for i in range(len(clip["pose"]))]
         glosses.append({"gloss": gloss, "start": start / fps, "end": (len(frames) - 1) / fps})
     frames += [frames[-1]] * args.rest
     a, b = frames[-1], frames[0]
-    frames += [a + (b - a) * ease(j / (args.blend + 2)) for j in range(1, args.blend + 2)]
+    n = steps_between(a, b, args.blend + 1)
+    frames += [a + (b - a) * ease(j / (n + 1)) for j in range(1, n + 1)]
 
     seq = np.stack(frames)
     times = np.arange(0, (len(seq) - 1) / fps, 1 / args.fps)

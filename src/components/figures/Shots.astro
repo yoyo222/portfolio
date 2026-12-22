@@ -9,19 +9,30 @@ interface Props {
 }
 
 /**
- * Some of a card's own media in the same frame as the drawings: photos side by side, or paper
- * pages laid on the plate. Each opens the card's album at that item.
+ * Some of a card's own media in the same frame as the drawings: photos side by side, prints or
+ * paper pages laid on the plate, or game screens stacked like windows. Each opens the card's
+ * album at that item.
  */
 const { figure, media, lang } = Astro.props;
-const shots = figure.shots.map((at) => ({ at, item: media[at] }));
+const shots = figure.shots.map((shot) => {
+  const { at, focus } = typeof shot === 'number' ? { at: shot, focus: undefined } : shot;
+  return { at, focus, item: media[at] };
+});
+const tags = { photos: ui.photos, prints: ui.photos, paper: ui.paper, screens: ui.screens };
 ---
 
 <figure class="entry-figure">
   <div class:list={['scene', 'shots', `shots-${figure.kind}`]}>
     {
-      shots.map(({ at, item }) => (
+      shots.map(({ at, focus, item }) => (
         <button type="button" class="shot" data-shot={at} aria-haspopup="dialog">
-          <img src={t(item.thumb ?? item.src, lang)} alt={t(item.alt, lang) + (item.video ? t(ui.video, lang) : '')} loading="lazy" decoding="async" />
+          <img
+            src={t(item.thumb ?? item.src, lang)}
+            alt={t(item.alt, lang) + (item.video ? t(ui.video, lang) : '')}
+            style={focus ? `object-position: ${focus}` : undefined}
+            loading="lazy"
+            decoding="async"
+          />
           {item.video && (
             <span class="shot-play" aria-hidden="true">
               <svg viewBox="0 0 16 16">
@@ -32,7 +43,7 @@ const shots = figure.shots.map((at) => ({ at, item: media[at] }));
         </button>
       ))
     }
-    <span class="scene-tag" aria-hidden="true">{t(figure.kind === 'paper' ? ui.paper : ui.photos, lang)}</span>
+    <span class="scene-tag" aria-hidden="true">{t(tags[figure.kind], lang)}</span>
   </div>
   <figcaption>{t(figure.caption, lang)}</figcaption>
 </figure>

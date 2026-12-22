@@ -12,12 +12,12 @@ Requires Node.js 22.12 or newer. On Windows, run commands from the folder with i
 
 ## Content
 
-All content, in both languages, lives in [`src/data/profile.ts`](src/data/profile.ts). Each text field holds `{ ja, en }`. Interface strings, including figure labels, are in [`src/i18n.ts`](src/i18n.ts). Main projects can name a figure; an entry with `status` is shown as work in progress. Earlier projects and "Things I make for fun" are cards. Each shows one picture in the same frame: a 3D drawing (`figure.scene`), or some of the card's own media (`figure.shots`, positions in `media`) laid out as photos side by side or as paper pages. The card's photos, videos or figures (`media`) open in an album from a button on the card, or from a picture at that item. Keep the visible text (`lead`, `body`, `text`) short; longer explanation goes in `more`, shown behind "Read more" (a native `<details>`, so it works without JavaScript).
+All content, in both languages, lives in [`src/data/profile.ts`](src/data/profile.ts). Each text field holds `{ ja, en }`. Interface strings, including figure labels, are in [`src/i18n.ts`](src/i18n.ts). Main projects can name a figure; an entry with `status` is shown as work in progress. Earlier projects and "Things I make for fun" are cards. Each shows one picture in the same frame: a 3D drawing (`figure.scene`), or some of the card's own media (`figure.shots`, positions in `media`) laid out as photos side by side, as prints or paper pages on the plate, or as game screens stacked like windows. `focus` sets which part of a cropped picture stays in view. The card's photos, videos or figures (`media`) open in an album from a button on the card, or from a picture at that item. Keep the visible text (`lead`, `body`, `text`) short; longer explanation goes in `more`, shown behind "Read more" (a native `<details>`, so it works without JavaScript).
 
 Still to fill in:
 
 - `profile.photo`: replace `public/media/photo-placeholder.svg` with a square photo (at least 288 × 288). It appears in the hero.
-- `media` for the games entry (screenshots), and foot pedal photos for the macropad album, if you want them.
+- Foot pedal photos for the macropad album, and Syntherra screenshots for the games album, if you want them.
 - The "Outside class" row in `profile.facts`: the organization that ran the Akha village stay, and dates if you want them.
 - `places`: `years` for each country you lived in, and the countries you travelled to in `travelled` (`lon`/`lat` only position the dot).
 - `profile.links`: AtCoder and CV URLs. Links with an empty `href` are hidden.
@@ -32,12 +32,12 @@ To rebuild it from other clips, one per sign (`GLOSS:VIDEO:FIRST_FRAME:LAST_FRAM
 ```bash
 pip install mediapipe opencv-python numpy scipy
 python tools/extract_sign.py \
-  --clip HELLO:hello.mp4:8:37 --clip ME:me.mp4:714:722 \
+  --clip HELLO:hello.mp4:8:37 --clip ME:me.mp4:714:722 --pause 12 \
   --spell Y-O-T-A:a.mp4:0:22 --letter wrong.mp4:49:54 --letter o.mp4:2:20 --letter t.mp4:2:20 --letter a.mp4:2:20 \
   --clip NICE:nice.mp4:28:64 --clip MEET:meet.mp4:16:45 --clip YOU:you.mp4:28:66
 ```
 
-Each clip is scaled to the same shoulder width, so clips from different signers line up. Start the first clip and end the last with the hands at rest, so the loop closes smoothly. WLASL has no clip of the name, so `--spell` builds the fingerspelling: the body comes from a clip of someone holding a letter, and the hand takes each letter's handshape in turn from one `--letter` clip per letter, turned and scaled to match. Each letter's shape is the median over its frames, so pick a few frames where the hand holds still with the palm toward the camera. WLASL has no Y, so Y comes from a still moment of WRONG, which is signed with the Y handshape at the chin.
+Each clip is scaled to the same shoulder width, so clips from different signers line up. Transitions between clips take longer when the arms or hands have further to move, and `--pause N` holds a clip's last frame (ME is only a third of a second in its source video). Start the first clip and end the last with the hands at rest, so the loop closes smoothly. WLASL has no clip of the name, so `--spell` builds the fingerspelling: the body comes from a clip of someone holding a letter, and the hand takes each letter's handshape in turn from one `--letter` clip per letter, turned and scaled to match. Each letter's shape is the median over its frames, so pick a few frames where the hand holds still with the palm toward the camera. WLASL has no Y, so Y comes from a still moment of WRONG, which is signed with the Y handshape at the chin.
 
 ## Project figures
 
@@ -49,14 +49,15 @@ Each clip is scaled to the same shoulder width, so clips from different signers 
 
 ## Card pictures
 
-GazeSwin and FIRST Robotics show their own paper pages and photos ([`figures/Shots.astro`](src/components/figures/Shots.astro)); the other cards show a 3D drawing on a canvas ([`figures/Scene.astro`](src/components/figures/Scene.astro)), all drawn by one small renderer ([`src/scripts/scenes/engine.ts`](src/scripts/scenes/engine.ts): orthographic projection, flat shading, painter's order). Colours come from the page's palette, so they follow the theme. Each scene turns slowly and can be dragged; with reduced motion it shows one still moment. A tag on each says whether it is an illustration or drawn from data.
+GazeSwin, FIRST Robotics and the games card show their own paper pages, photos and screenshots ([`figures/Shots.astro`](src/components/figures/Shots.astro)); the other cards show a 3D drawing on a canvas ([`figures/Scene.astro`](src/components/figures/Scene.astro)), all drawn by one small renderer ([`src/scripts/scenes/engine.ts`](src/scripts/scenes/engine.ts): orthographic projection, flat shading, painter's order). Colours come from the page's palette, so they follow the theme. Each scene turns slowly and can be dragged; with reduced motion it shows one still moment. A tag on each says whether it is an illustration or drawn from data.
 
 | Card | Scene | What it shows |
 |---|---|---|
 | AR Historical Viewer | `city.ts` | A city block, with a phone showing the same block as an old town |
 | AWS DeepRacer | `track.ts` | The Thunder Hill Pro race line from [`src/data/track.json`](src/data/track.json) (written by `tools/deepracer.py`); band height and colour are the estimated speed |
-| Macropad | `macropad.ts` | The macropad and foot pedal; keys press and the screen shows the layout |
-| Games | `level.ts` | A block level in the spirit of Patch |
+| Macropad | `macropad.ts` | The macropad, modelled on the photos (nine keys, a narrow OLED screen, a knob), and the foot pedal; keys press in turn and the knob changes the layout shown on the screen. Parts on the case are drawn in later layers than the case, so they never sort behind it. |
+
+The Patch screenshots in `public/media/games/` are real frames from the game, captured by scripting a copy of it in Pyxel and saved as lossless WebP; the page scales them with `image-rendering: pixelated`.
 
 ## Albums
 
