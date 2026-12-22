@@ -1,6 +1,7 @@
 import type { HandLandmarker } from '@mediapipe/tasks-vision';
 import sign from '../data/sign.json';
 import { Surface, reducedMotion, run, type Point } from './canvas';
+import { BONES, cameraError, loadHands, openCamera } from './hands';
 
 interface Sign {
   fps: number;
@@ -20,13 +21,6 @@ const HAND = [POSE_POINTS, POSE_POINTS + HAND_POINTS];
 const FACE = POSE_POINTS + 2 * HAND_POINTS;
 const VIS = 2 * (FACE + FACE_POINTS);
 
-const BONES: [number, number][] = [
-  [0, 1], [1, 2], [2, 3], [3, 4],
-  [0, 5], [5, 6], [6, 7], [7, 8],
-  [5, 9], [9, 10], [10, 11], [11, 12],
-  [9, 13], [13, 14], [14, 15], [15, 16],
-  [13, 17], [0, 17], [17, 18], [18, 19], [19, 20],
-];
 const PALM = [0, 1, 5, 9, 13, 17];
 const TIPS = [4, 8, 12, 16, 20];
 const TRAIL = 14;
@@ -36,10 +30,6 @@ for (let i = 0; i < data.face.triangles.length; i += 3)
   TRIANGLES.push([data.face.triangles[i], data.face.triangles[i + 1], data.face.triangles[i + 2]]);
 const OUTLINE: [number, number][] = [];
 for (let i = 0; i < data.face.outline.length; i += 2) OUTLINE.push([data.face.outline[i], data.face.outline[i + 1]]);
-
-const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm';
-const MODEL =
-  'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 
 const FRAMES = data.frames.map((frame) => Float32Array.from(frame, (v) => v / 1000));
 const LOOP = FRAMES.length / data.fps;
@@ -373,38 +363,26 @@ export function mount(root: HTMLElement) {
 
   const startCamera = async () => {
     cameraButton.disabled = true;
-    let stream: MediaStream | undefined;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user', width: 640, height: 480 },
-        audio: false,
+      const opened = await openCamera(() => {
+        status.textContent = text.loading;
+        return loadHands();
       });
-      status.textContent = text.loading;
-      const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision');
-      const fileset = await FilesetResolver.forVisionTasks(WASM);
-      const create = (delegate: 'GPU' | 'CPU') =>
-        HandLandmarker.createFromOptions(fileset, {
-          baseOptions: { modelAssetPath: MODEL, delegate },
-          runningMode: 'VIDEO',
-          numHands: 2,
-        });
-      const landmarker = await create('GPU').catch(() => create('CPU'));
-      const video = document.createElement('video');
-      video.muted = true;
-      video.playsInline = true;
-      video.srcObject = stream;
-      await video.play();
-      camera = { stream, video, landmarker, hands: [null, null], videoTime: -1, lastSeen: performance.now() };
+      camera = {
+        stream: opened.stream,
+        video: opened.video,
+        landmarker: opened.loaded,
+        hands: [null, null],
+        videoTime: -1,
+        lastSeen: performance.now(),
+      };
       root.setAttribute('data-camera-on', '');
       painter.clearTrails();
       showGloss(-1);
       cameraButton.textContent = text.stop;
       loop.wake();
     } catch (error) {
-      stream?.getTracks().forEach((track) => track.stop());
-      const name = error instanceof DOMException ? error.name : '';
-      status.textContent =
-        name === 'NotAllowedError' ? text.denied : name === 'NotFoundError' ? text.noCamera : text.failed;
+      status.textContent = cameraError(error, text);
     } finally {
       cameraButton.disabled = false;
     }

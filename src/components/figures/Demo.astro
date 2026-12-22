@@ -6,16 +6,58 @@ interface Props {
 }
 
 const { lang } = Astro.props;
+const messages = [
+  'try', 'stop', 'loadingDemo', 'signNow', 'getReady', 'recording', 'learned', 'exists', 'noHands', 'remove',
+  'denied', 'noCamera', 'failed',
+] as const;
+const text = Object.fromEntries(messages.map((key) => [key, t(ui[key], lang)]));
+const signs = [
+  { name: 'HELLO', how: ui.howHello },
+  { name: 'NICE', how: ui.howNice },
+  { name: 'MEET', how: ui.howMeet },
+  { name: 'YOU', how: ui.howYou },
+];
 ---
 
-<picture class="demo">
-  <source srcset={url('/media/handy-demo.jpg')} media="(prefers-reduced-motion: reduce)" />
-  <img
-    src={url('/media/handy-demo.webp')}
-    alt={t(ui.demoAlt, lang)}
-    width="560"
-    height="315"
-    loading="lazy"
-    decoding="async"
-  />
-</picture>
+<div class="demo" data-demo data-text={JSON.stringify(text)} data-models={url('/models')}>
+  <picture>
+    <source srcset={url('/media/handy-demo.jpg')} media="(prefers-reduced-motion: reduce)" />
+    <img
+      src={url('/media/handy-demo.webp')}
+      alt={t(ui.demoAlt, lang)}
+      width="560"
+      height="315"
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
+  <div class="demo-view">
+    <canvas role="img" aria-label={t(ui.demoCanvas, lang)}></canvas>
+    <p class="demo-count" data-count></p>
+    <p class="demo-words" data-words aria-live="polite" lang="en"></p>
+  </div>
+  <div class="demo-bar">
+    <button type="button" class="button" data-try>{t(ui.try, lang)}</button>
+    <p class="demo-status" data-status role="status"></p>
+  </div>
+  <div class="demo-panel">
+    <ul class="demo-signs" data-signs>
+      {signs.map((sign) => (
+        <li data-sign={sign.name}>
+          <b>{sign.name}</b> <span>{t(sign.how, lang)}</span>
+        </li>
+      ))}
+    </ul>
+    <form data-teach>
+      <label for="demo-name">{t(ui.teach, lang)}</label>
+      <input id="demo-name" type="text" maxlength="16" required autocomplete="off" placeholder={t(ui.teachName, lang)} />
+      <button type="submit" class="button">{t(ui.record, lang)}</button>
+    </form>
+  </div>
+  <p class="demo-note">{t(ui.demoNote, lang)}</p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-demo]');
+  if (root) import('../../scripts/teach').then(({ mount }) => mount(root));
+</script>
