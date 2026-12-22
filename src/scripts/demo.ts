@@ -1,13 +1,11 @@
 import type { HandLandmarker } from '@mediapipe/tasks-vision';
 import { Surface, type Point } from './canvas';
 import { BONES, cameraError, loadHands, openCamera } from './hands';
-import { FRAME, Hold, Recognizer, trim, type Clip, type Encode, type Hands } from './recognizer';
+import { FRAME, Hold, Recognizer, type Encode, type Hands } from './recognizer';
 
 const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/';
 /** The recordings the presets come from run at about 25 to 30 frames per second. */
 const FRAME_MS = 36;
-const RECORD_MS = 2000;
-const MIN_FRAMES = 10;
 const MAX_WORDS = 6;
 
 interface Preset {
@@ -15,8 +13,6 @@ interface Preset {
   scale: number;
   clips: { frames: number[][]; seen: [number, number][] }[];
 }
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function loadEncoder(url: string): Promise<Encode> {
   const ort = await import(/* @vite-ignore */ `${ORT}ort.wasm.min.mjs`);
@@ -59,18 +55,12 @@ export function mount(root: HTMLElement) {
   const toggle = $<HTMLButtonElement>('try');
   const status = $('status');
   const words = $('words');
-  const count = $('count');
   const list = $('signs');
-  const form = $<HTMLFormElement>('teach');
-  const input = form.querySelector('input')!;
-  const record = form.querySelector('button')!;
 
   let recognizer: Recognizer | null = null;
   let camera: { stream: MediaStream; video: HTMLVideoElement; loaded: HandLandmarker } | null = null;
   let surface: Surface | null = null;
   let hold = new Hold();
-  let recording: Clip | null = null;
-  let paused = false;
   let scoring = false;
   let said: string[] = [];
 
@@ -125,91 +115,16 @@ export function mount(root: HTMLElement) {
       draw(video, landmarks.map((points) => points.map((p): Point => [p.x, p.y])));
 
       const { frame, seen } = hold.push(hands);
-      if (recording) {
-        recording.frames.push(frame);
-        recording.seen.push(seen);
-      } else if (!paused && !scoring) {
+      if (!scoring) {
         scoring = true;
         recognizer!
           .push(frame, seen)
-          .then((word) => word && !paused && say(word))
+          .then((word) => word && say(word))
           .catch(() => (status.textContent = text.failed))
           .finally(() => (scoring = false));
       }
     }
   };
-
-  const addChip = (name: string) => {
-    const chip = document.createElement('li');
-    chip.dataset.sign = name;
-    const label = document.createElement('b');
-    label.textContent = name;
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.textContent = '×';
-    remove.setAttribute('aria-label', `${text.remove}: ${name}`);
-    remove.addEventListener('click', () => {
-      recognizer?.remove(name);
-      recognizer?.reset();
-      chip.remove();
-      input.focus();
-    });
-    chip.append(label, remove);
-    list.append(chip);
-  };
-
-  /** Counts down, then records for two seconds. Null when the camera was stopped or no hands were seen. */
-  const capture = async (take: number): Promise<Clip | null> => {
-    for (const n of [3, 2, 1]) {
-      if (!camera) return null;
-      status.textContent = `${text.getReady} (${take}/2)`;
-      count.textContent = String(n);
-      await wait(700);
-    }
-    count.textContent = '';
-    if (!camera) return null;
-    status.textContent = `${text.recording} (${take}/2)`;
-    hold = new Hold();
-    root.toggleAttribute('data-recording', true);
-    recording = { frames: [], seen: [] };
-    await wait(RECORD_MS);
-    const clip = trim(recording);
-    recording = null;
-    root.removeAttribute('data-recording');
-    return clip.frames.length >= MIN_FRAMES ? clip : null;
-  };
-
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const name = input.value.trim().toUpperCase();
-    if (!name || !camera || !recognizer || paused) return;
-    if (recognizer.signs.some((sign) => sign.name === name)) {
-      status.textContent = text.exists;
-      return;
-    }
-    paused = true;
-    record.disabled = true;
-    try {
-      const first = await capture(1);
-      const second = first && (await capture(2));
-      if (!camera) return;
-      if (!first || !second) {
-        status.textContent = text.noHands;
-        return;
-      }
-      await recognizer.add(name, [first, second]);
-      addChip(name);
-      input.value = '';
-      status.textContent = text.learned;
-    } catch {
-      status.textContent = text.failed;
-    } finally {
-      recognizer.reset();
-      hold = new Hold();
-      paused = false;
-      record.disabled = false;
-    }
-  });
 
   const stop = () => {
     camera?.stream.getTracks().forEach((track) => track.stop());
@@ -217,7 +132,7 @@ export function mount(root: HTMLElement) {
     camera = null;
     recognizer?.reset();
     said = [];
-    words.textContent = status.textContent = count.textContent = '';
+    words.textContent = status.textContent = '';
     root.removeAttribute('data-on');
     toggle.textContent = text.try;
   };

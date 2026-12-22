@@ -7,8 +7,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const messages = [
-  'try', 'stop', 'loadingDemo', 'signNow', 'getReady', 'recording', 'learned', 'exists', 'noHands', 'remove',
-  'denied', 'noCamera', 'failed',
+  'try', 'stop', 'loadingDemo', 'signNow', 'denied', 'noCamera', 'failed',
 ] as const;
 const text = Object.fromEntries(messages.map((key) => [key, t(ui[key], lang)]));
 const signs = [
@@ -33,7 +32,6 @@ const signs = [
   </picture>
   <div class="demo-view">
     <canvas role="img" aria-label={t(ui.demoCanvas, lang)}></canvas>
-    <p class="demo-count" data-count></p>
     <p class="demo-words" data-words aria-live="polite" lang="en"></p>
   </div>
   <div class="demo-bar">
@@ -48,16 +46,11 @@ const signs = [
         </li>
       ))}
     </ul>
-    <form data-teach>
-      <label for="demo-name">{t(ui.teach, lang)}</label>
-      <input id="demo-name" type="text" maxlength="16" required autocomplete="off" placeholder={t(ui.teachName, lang)} />
-      <button type="submit" class="button">{t(ui.record, lang)}</button>
-    </form>
   </div>
   <p class="demo-note">{t(ui.demoNote, lang)}</p>
 </div>
 
 <script>
   const root = document.querySelector<HTMLElement>('[data-demo]');
-  if (root) import('../../scripts/teach').then(({ mount }) => mount(root));
+  if (root) import('../../scripts/demo').then(({ mount }) => mount(root));
 </script>

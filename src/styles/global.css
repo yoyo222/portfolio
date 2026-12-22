@@ -735,24 +735,15 @@ main,
   background: #14181f;
 }
 
-.demo[data-recording] .demo-view {
-  border-color: #d64545;
-  box-shadow: 0 0 0 2px #d64545;
-}
-
 .demo-view canvas {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.demo-words,
-.demo-count {
+.demo-words {
   position: absolute;
   color: #fff;
-}
-
-.demo-words {
   bottom: 0.9rem;
   left: 50%;
   width: max-content;
@@ -767,16 +758,6 @@ main,
 
 .demo-words:empty {
   display: none;
-}
-
-.demo-count {
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: 5rem;
-  font-weight: 600;
-  text-shadow: 0 0 18px rgb(0 0 0 / 0.6);
-  pointer-events: none;
 }
 
 .demo-bar {
@@ -824,41 +805,6 @@ main,
 
 .demo-signs span {
   color: var(--graphite);
-}
-
-.demo-signs button {
-  min-width: 1.75rem;
-  min-height: 1.75rem;
-  border: 0;
-  background: none;
-  color: var(--graphite);
-  font-size: 1.1rem;
-  cursor: pointer;
-}
-
-.demo form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.9rem;
-}
-
-.demo label {
-  flex-basis: 100%;
-  font-size: 0.875rem;
-}
-
-.demo input {
-  flex: 1 1 8rem;
-  min-width: 0;
-  padding: 0.45rem 0.7rem;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  font-size: 1rem;
 }
 
 .demo-note {

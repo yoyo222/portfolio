@@ -130,14 +130,6 @@ function motion({ frames, seen }: Clip): number {
   return most;
 }
 
-/** Drops the frames before the hands appear and after they leave. */
-export function trim({ frames, seen }: Clip): Clip {
-  const active = seen.flatMap((s, i) => (s[0] || s[1] ? [i] : []));
-  if (!active.length) return { frames: [], seen: [] };
-  const [from, to] = [active[0], active[active.length - 1] + 1];
-  return { frames: frames.slice(from, to), seen: seen.slice(from, to) };
-}
-
 export class Recognizer {
   signs: Sign[] = [];
   private clip: Clip = { frames: [], seen: [] };
@@ -152,8 +144,8 @@ export class Recognizer {
     this.encode = encode;
   }
 
-  /** Adds recordings of a sign. Without a given scale, it comes from how much the recordings differ. */
-  async add(name: string, clips: Clip[], scale?: number) {
+  /** Adds recordings of a sign; `scale` is the cost its own recordings typically have against each other. */
+  async add(name: string, clips: Clip[], scale: number) {
     const examples: Prototype[] = [];
     for (const clip of clips)
       examples.push({
@@ -161,17 +153,7 @@ export class Recognizer {
         length: clip.frames.length,
         visible: visibility(clip.seen),
       });
-    if (scale === undefined) {
-      const costs = examples.flatMap((a, i) =>
-        examples.filter((b) => b !== a).map((b) => match(a.embedding, clips[i].seen, b, a.length)),
-      );
-      scale = Math.min(0.5, Math.max(0.25, ...costs));
-    }
-    this.signs = [...this.signs.filter((s) => s.name !== name), { name, scale, examples }];
-  }
-
-  remove(name: string) {
-    this.signs = this.signs.filter((s) => s.name !== name);
+    this.signs.push({ name, scale, examples });
   }
 
   reset() {
