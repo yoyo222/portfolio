@@ -37,7 +37,6 @@ export const ui = {
   skip: { ja: '本文へ移動', en: 'Skip to content' },
   updated: { ja: '最終更新：', en: 'Updated ' },
   source: { ja: 'このサイトのソースコード', en: 'Source code for this site' },
-  photoAlt: { ja: 'Yota Taueの写真', en: 'Photo of Yota Taue' },
   demoAlt: {
     ja: 'Handyで新しい手話を2回録画して登録し、その場で認識している画面',
     en: 'Handy registering a new sign from two recordings, then recognizing it live',

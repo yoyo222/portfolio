@@ -10,14 +10,13 @@ interface Props {
 const { lang } = Astro.props;
 const messages = ['start', 'stop', 'loading', 'tracking', 'noHand', 'denied', 'noCamera', 'failed', 'pause', 'play'] as const;
 const text = Object.fromEntries(messages.map((key) => [key, ui[key][lang]]));
-const links = profile.links.filter((link) => link.href);
+const links = profile.links.filter((link) => link.href && !link.minor);
 const { user, domain } = profile.email;
 ---
 
 <section class="hero">
   <div class="hero-text">
-    <img class="avatar" src={profile.photo} alt={t(ui.photoAlt, lang)} width="88" height="88" />
-    <h1 class="name">{t(profile.greeting, lang)}</h1>
+    <h1 class="name" lang="en">{profile.greeting}</h1>
     <p class="tagline">{t(profile.tagline, lang)}</p>
     <dl class="summary">
       {
@@ -31,7 +30,7 @@ const { user, domain } = profile.email;
     </dl>
     <ul class="links">
       <li><a class="email" data-user={user} data-domain={domain}>{t(ui.email, lang)}</a></li>
-      {links.map((link) => <li><a href={link.href}>{t(link.label, lang)}</a></li>)}
+      {links.map((link) => <li><a href={t(link.href, lang)}>{t(link.label, lang)}</a></li>)}
     </ul>
   </div>
 

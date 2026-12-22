@@ -35,7 +35,7 @@ const { entries, lang } = Astro.props;
               )}
               {item.links?.map((link) => (
                 <li>
-                  <a href={link.href}>{t(link.label, lang)}</a>
+                  <a href={t(link.href, lang)}>{t(link.label, lang)}</a>
                 </li>
               ))}
             </ul>

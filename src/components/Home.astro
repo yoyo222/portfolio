@@ -87,7 +87,7 @@ const nav = [
                   <ul class="links">
                     {project.links.map((link) => (
                       <li>
-                        <a href={link.href}>{t(link.label, lang)}</a>
+                        <a href={t(link.href, lang)}>{t(link.label, lang)}</a>
                       </li>
                     ))}
                   </ul>
@@ -206,7 +206,7 @@ const nav = [
       <p>{t(ui.contactText, lang)}</p>
       <p class="contact-email"><a class="email" data-user={user} data-domain={domain} data-show>{t(ui.email, lang)}</a></p>
       <ul class="links">
-        {links.map((link) => <li><a href={link.href}>{t(link.label, lang)}</a></li>)}
+        {links.map((link) => <li><a href={t(link.href, lang)}>{t(link.label, lang)}</a></li>)}
       </ul>
     </div>
   </section>

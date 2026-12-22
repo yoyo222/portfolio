@@ -315,17 +315,6 @@ main,
   letter-spacing: 0.04em;
 }
 
-.avatar {
-  display: block;
-  width: 4.75rem;
-  height: 4.75rem;
-  margin-bottom: 1.5rem;
-  border: 1px solid var(--rule);
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--plate);
-}
-
 .tagline {
   max-width: 30rem;
   margin-top: 1.5rem;

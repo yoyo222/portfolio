@@ -2,7 +2,9 @@ import { url, type Text } from '../i18n';
 
 export interface Link {
   label: Text;
-  href: string;
+  href: Text;
+  /** Leave the link out of the hero; it still appears under Contact. */
+  minor?: boolean;
 }
 
 export type Figure = 'results' | 'handy' | 'pipeline';
@@ -106,7 +108,7 @@ const SITE_REPO = 'https://github.com/yoyo222/portfolio';
 
 export const profile = {
   name: 'Yota Taue',
-  greeting: { ja: 'はじめまして、Yotaです。', en: "Hi, I'm Yota." } as Text,
+  greeting: "Hi, I'm Yota.",
   tagline: {
     ja: '慶應義塾大学でコンピュータサイエンスとAIを学びながら、中澤・大越研究室で手話認識を研究しています。カメラの映像から人の動きを読み取る技術に興味があります。',
     en: "I'm a student at Keio University studying computer science and AI, and I research sign language recognition in the Nakazawa and Okoshi Lab. I'm most interested in computer vision that works with people: hands, faces and movement.",
@@ -160,14 +162,13 @@ export const profile = {
       },
     },
   ] as { label: Text; text: Text }[],
-  photo: url('/media/photo-placeholder.svg'),
   email: { user: 'yota.taue', domain: 'gmail.com' },
   // Links with an empty href are hidden until filled in.
   links: [
     { label: 'GitHub', href: 'https://github.com/yoyo222' },
-    { label: 'AtCoder', href: 'https://atcoder.jp/users/Cuyos1902' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/yota-taue-5928232a5/' },
-    { label: { ja: 'CV（PDF・英語）', en: 'CV (PDF)' }, href: url('/papers/yota-taue-cv.pdf') },
+    { label: 'CV (PDF)', href: { ja: url('/papers/yota-taue-cv-ja.pdf'), en: url('/papers/yota-taue-cv.pdf') } },
+    { label: 'AtCoder', href: 'https://atcoder.jp/users/Cuyos1902', minor: true },
   ] as Link[],
   updated: { ja: '2026年12月', en: 'December 2026' } as Text,
 };
